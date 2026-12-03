@@ -210,6 +210,42 @@ dialog.wide{width:min(620px,calc(100% - 20px));max-height:calc(100dvh - 30px)}
 .aviso.amb{color:var(--st2)}
 .urg{color:var(--red);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
 .chev{color:var(--muted);flex-shrink:0}
+/* quadro de tarefas */
+.app.largo{max-width:1180px}
+.quadro{display:grid;gap:18px;align-items:start}
+@media (min-width:900px){.quadro{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.qcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.qcol>h2{margin:4px 4px 0;font-size:19px;font-weight:800;letter-spacing:-.02em}
+.qcol>h2 small{font-size:14px;font-weight:600;color:var(--muted);margin-left:4px}
+.bloco{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 28%,var(--line))}
+.bloco>header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:color-mix(in srgb,var(--c) 13%,var(--card));border-bottom:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.bloco>header i{width:12px;height:12px;border-radius:4px;background:var(--c);flex-shrink:0}
+.bloco>header h2{margin:0;font-size:15px;font-weight:700;flex:1}
+.bloco .cnt{min-width:28px;height:28px;border-radius:14px;background:var(--c);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.bcorpo{padding:0 16px}
+.bcorpo>.empty{padding:16px 0;font-size:14px}
+.bloco .trow{position:relative}
+.bloco .trow::before{content:"";position:absolute;left:-16px;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
+.tdir{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--soft);color:var(--text)}
+.pill.red{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.pill.amb{background:color-mix(in srgb,var(--st2) 16%,transparent);color:var(--st2)}
+.pessoa{display:flex;align-items:center;gap:10px;padding:14px 0 2px;border-top:1px solid var(--line)}
+.bcorpo>.pessoa:first-child{border-top:0}
+.ini{width:36px;height:36px;border-radius:50%;background:var(--c);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pessoa b{display:block;font-size:15px}
+.pessoa span{font-size:12.5px;color:var(--muted)}
+.agenda .ag{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--soft)}
+.agd{width:64px;flex-shrink:0;text-align:center;border-radius:12px;padding:6px 4px;background:var(--soft);line-height:1.2}
+.agd b{display:block;font-size:12.5px;text-transform:capitalize}
+.agd span{display:block;font-size:11.5px;color:var(--muted)}
+.agd.red{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.agd.red span{color:inherit}
+.quem{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.quem i{width:9px;height:9px;border-radius:50%;background:var(--c);flex-shrink:0}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.corop{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
+.corop input{width:38px;height:38px;border:0;padding:0;background:none;cursor:pointer;flex-shrink:0}
 .hq{display:flex;flex-direction:column;gap:10px;background:var(--soft);border-radius:16px;padding:12px;margin-bottom:6px}
 .hq .fields{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .secao{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
@@ -294,7 +330,7 @@ var ESP_ATIVS=['1.003 - ATENDIMENTO AO CLIENTE','1.004 - REUNIÃO','1.005 - DEFE
   '1.104 - PROVIDÊNCIAS ADMINISTRATIVAS','1.105 - ELABORAÇÃO/REVISÃO DE ATOS SOCIETÁRIOS','1.106 - PROVIDÊNCIAS SOCIETÁRIAS','1.107 - ELABORAÇÃO DE PARECER','1.108 - ATIVIDADE NOTARIAL/REGISTRAL',
   '1.109 - ELABORAÇÃO/REVISÃO/RESPOSTA DE NOTIFICAÇÕES','1.110 - ARBITRAGEM','2.010 - ATUAÇÃO JUDICIAL PRESENCIAL/VIRTUAL','2.017 - ELABORAÇÃO/REVISÃO DE PETIÇÃO','2.018 - ANÁLISE DE PROCESSOS','2.021 - OUTRAS PROVIDÊNCIAS PROCESSUAIS/EXTRAJUDICIAIS'];
 var OLD_ATIVS=['Reunião','Análise','Elaboração de documentos','Pesquisa','E-mails e ligações','Audiência / visita','Deslocamento','Administrativo','Outro'];
-function empty(){return {v:2,clientes:[],projetos:[],ativs:ESP_ATIVS.slice(),lanc:[],ativo:null,jardim:[],dem:[],cfg:{metaDia:8,arred:0,dias:[1,2,3,4,5],arvoreMin:25,tol:5}};}
+function empty(){return {v:2,clientes:[],projetos:[],ativs:ESP_ATIVS.slice(),lanc:[],ativo:null,jardim:[],dem:[],cfg:{metaDia:8,arred:0,dias:[1,2,3,4,5],arvoreMin:25,tol:5,cores:{}}};}
 function migrate(d){if(!d||!d.v)return null;var e=empty();Object.keys(e).forEach(function(k){if(d[k]==null)d[k]=e[k];});Object.keys(e.cfg).forEach(function(k){if(d.cfg[k]==null)d.cfg[k]=e.cfg[k];});
   if(d.v<2){if(JSON.stringify(d.ativs)===JSON.stringify(OLD_ATIVS))d.ativs=ESP_ATIVS.slice();d.v=2;}
   if(d.ativo&&!d.ativo.pausas){d.ativo.pausas=[];d.ativo.pausa=null;d.ativo.focoIni=d.ativo.inicio;}
@@ -320,7 +356,16 @@ function arred(min){var r=+S.cfg.arred||0;if(!r)return Math.max(1,Math.round(min
 var STS=[['fazer','A fazer','var(--st0)','Ainda não comecei'],['andamento','Fazendo','var(--acc)','Estou trabalhando nisso'],['cliente','Com o cliente','var(--st2)','Enviei e aguardo retorno'],
   ['colega','Com colega','var(--st3)','Depende de outro advogado'],['junta','Na Junta Comercial','var(--st4)','Protocolado, aguardando registro'],['concluido','Concluída','var(--ok)','Terminada']];
 var PRIO=[['alta','Urgente'],['normal','Normal'],['baixa','Sem pressa']];
-function stI(k){for(var i=0;i<STS.length;i++)if(STS[i][0]===k)return {i:i,k:k,nome:STS[i][1],cor:STS[i][2],ic:STS[i][3]};return {i:1,k:'andamento',nome:STS[1][1],cor:STS[1][2],ic:STS[1][3]};}
+// cor de cada situação: a pessoa escolhe em Tarefas → Cores (guardado em S.cfg.cores)
+var COR_PADRAO={andamento:'#4F46E5',fazer:'#64748B',colega:'#7C3AED',cliente:'#C2410C',junta:'#0E7490',concluido:'#16A34A'};
+function corDe(k){var c=(S&&S.cfg&&S.cfg.cores)||{};return /^#[0-9a-f]{6}$/i.test(c[k]||'')?c[k]:(COR_PADRAO[k]||'#64748B');}
+// texto branco ou escuro, o que ficar legível sobre a cor
+function sobre(hex){var n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#111':'#fff';}
+function stI(k){for(var i=0;i<STS.length;i++)if(STS[i][0]===k)return {i:i,k:k,nome:STS[i][1],cor:corDe(k),ic:STS[i][3]};return {i:1,k:'andamento',nome:STS[1][1],cor:corDe('andamento'),ic:STS[1][3]};}
+// quando cobrar: texto e urgência para a etiqueta da tarefa e para a agenda de cobranças
+function cobrarInfo(d){if(!espera(d)||!d.follow)return null;var x=diasAte(d.follow),v=d.status==='junta'?'Verificar':'Cobrar';
+  return {x:x,n:x<=0?'red':x<=2?'amb':'',t:x<0?v+' · atrasado '+(-x)+(x===-1?' dia':' dias'):x===0?v+' hoje':x===1?v+' amanhã':v+' '+DOW[toD(d.follow).getDay()]+' '+fmtD(d.follow)};}
+function quemCobrar(d){return d.status==='colega'?(d.com||'colega'):d.status==='junta'?(d.junta||'Junta Comercial')+(d.prot?' (prot. '+d.prot+')':''):cliNome(d.cliente)+(d.com?' ('+d.com+')':'');}
 function haTxt(s){var n=Math.max(0,-diasAte(s));return n===0?'desde hoje':n===1?'desde ontem':'há '+n+' dias';}
 function espera(d){return d.status==='cliente'||d.status==='colega'||d.status==='junta';}
 // com quem está, em texto curto: "com o cliente (Ana)", "com Dr. Marcos", "na JUCISRS · prot. 123"
@@ -360,16 +405,17 @@ function setSt(d,k,nota){if(!d||d.status===k)return;var antes=d.status;d.status=
 // linha da lista de tarefas: título, cliente, com quem está, e um botão de ação rápida
 var CHEV='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // linha da lista: título; cliente e onde está; no máximo um aviso; e uma ação rápida só quando faz sentido
-function demRow(d){var al=alertas(d),m=demMin(d.id),info=[],r='';
+function demRow(d){var al=alertas(d).filter(function(a){return !a.c||!d.follow;}),m=demMin(d.id),info=[],r='',cb=cobrarInfo(d);
   if(espera(d))info.push(esc(ondeTxt(d))+(d.desde?' '+haTxt(d.desde):''));
   if(d.prazo&&d.status!=='concluido'&&!al.some(function(a){return a.p;}))info.push('prazo '+fmtD(d.prazo));
   if(m)info.push(hm(m));
   if(d.status==='concluido')info.push('concluída em '+fmtD(d.concluidoEm||TODAY));
   var av=al[0];
   if(d.status!=='concluido'&&!espera(d))r='<button class="ib play" data-act="trabDem" data-id="'+d.id+'" aria-label="Iniciar cronômetro em: '+esc(d.titulo||'tarefa')+'" title="Iniciar cronômetro">'+PLAY+'</button>';
+  else if(cb)r='<span class="tdir"><span class="pill '+cb.n+'">'+esc(cb.t)+'</span>'+(cb.x<=0?'<button class="btn sm" data-act="cobreiDem" data-id="'+d.id+'">'+(d.status==='junta'?'Verifiquei':'Cobrei')+'</button>':'')+'</span>';
   else if(espera(d)&&al.some(function(a){return a.c;}))r='<button class="btn sm" data-act="cobreiDem" data-id="'+d.id+'">'+(d.status==='junta'?'Verifiquei':'Cobrei')+'</button>';
   else r=CHEV;
-  return '<div class="trow"><button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+(d.prio==='alta'&&d.status!=='concluido'?'<span class="urg">Urgente</span>':'')+esc(d.titulo||'Sem título')+'</span>'+
+  return '<div class="trow" style="--c:'+corDe(d.status)+'"><button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+(d.prio==='alta'&&d.status!=='concluido'?'<span class="urg">Urgente</span>':'')+esc(d.titulo||'Sem título')+'</span>'+
     '<span class="t2"><i class="cdot" style="background:'+cliCor(d.cliente)+'"></i>'+esc(cliNome(d.cliente))+(info.length?' · '+info.join(' · '):'')+'</span>'+
     (av?'<span class="aviso '+av.n+'">'+esc(av.t)+(al.length>1?' (+'+(al.length-1)+')':'')+'</span>':'')+'</button>'+r+'</div>';}
 // todas as tarefas, inclusive as concluídas (no fim), para dar para lançar horas atrasadas
@@ -534,7 +580,26 @@ function radarCard(){var at=demAtivas();
   var al=radarAlertas(),n=function(f){return at.filter(f).length;},partes=[[n(function(d){return !espera(d);}),'com você'],[n(function(d){return d.status==='cliente';}),'com clientes'],[n(function(d){return d.status==='colega';}),'com colegas'],[n(function(d){return d.status==='junta';}),'na Junta']].filter(function(p){return p[0];});
   return '<section class="card"><div class="head"><h2>Tarefas</h2><a class="small" href="#radar">Ver todas</a></div><div class="small">'+partes.map(function(p){return '<b style="color:var(--text)">'+p[0]+'</b> '+p[1];}).join(' · ')+'</div>'+
     (al.length?'<div class="tbox" style="box-shadow:none;padding:0">'+al.slice(0,4).map(function(x){return demRow(x.d);}).join('')+'</div>'+(al.length>4?'<a class="small" href="#radar">Ver as outras '+(al.length-4)+' que pedem atenção</a>':''):'<div class="small">Nada pedindo atenção hoje.</div>')+'</section>';}
-// um bloco da lista: título discreto com a contagem e as linhas num cartão só
+/* quadro de tarefas: blocos coloridos por situação, agenda de cobranças e escolha de cores */
+function bloco(k,titulo,l,vazio,corpo){var c=corDe(k);if(!l.length&&vazio==null)return '';
+  return '<section class="bloco" style="--c:'+c+'" aria-label="'+esc(titulo)+'"><header><i aria-hidden="true"></i><h2>'+titulo+'</h2><span class="cnt" style="color:'+sobre(c)+'">'+l.length+'</span></header>'+
+    '<div class="bcorpo">'+(l.length?(corpo||l.map(demRow).join('')):'<div class="empty">'+vazio+'</div>')+'</div></section>';}
+function iniciais(n){var p=String(n||'?').replace(/^(dr|dra|sr|sra)\.?\s+/i,'').trim().split(/\s+/);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase();}
+// colegas: um grupo por advogado, com as iniciais e a próxima data de cobrança
+function corpoColegas(l){var g={};l.forEach(function(d){var k=(d.com||'Sem nome').trim();(g[k]=g[k]||[]).push(d);});var c=corDe('colega');
+  return Object.keys(g).sort().map(function(k){var ts=g[k],prox=ts.map(function(d){return d.follow;}).filter(Boolean).sort()[0],cb=prox?cobrarInfo({status:'colega',follow:prox}):null;
+    return '<div class="pessoa"><span class="ini" style="color:'+sobre(c)+'" aria-hidden="true">'+esc(iniciais(k))+'</span><div><b>'+esc(k)+'</b><span>'+ts.length+' tarefa'+(ts.length>1?'s':'')+(cb?' · '+esc(cb.t.toLowerCase()):'')+'</span></div></div>'+ts.map(demRow).join('');}).join('');}
+// agenda: quem cobrar e quando, dos atrasados até 7 dias à frente
+function agendaHtml(l){var c=l.filter(function(d){return espera(d)&&d.follow;}).sort(function(a,b){return a.follow<b.follow?-1:a.follow>b.follow?1:0;});if(!c.length)return '';
+  var lim=addDays(TODAY,7),prox=c.filter(function(d){return d.follow<=lim;}),depois=c.length-prox.length;
+  return '<section class="card agenda"><div class="head"><h2>Cobranças</h2><span class="small">próximos 7 dias'+(depois?' · mais '+depois+' depois':'')+'</span></div>'+
+    (prox.length?prox.map(function(d){var x=diasAte(d.follow),jt=d.status==='junta';
+      var dt=x<0?'<b>Atrasado</b><span>'+(-x)+(x===-1?' dia':' dias')+'</span>':x===0?'<b>Hoje</b><span>'+fmtD(d.follow)+'</span>':x===1?'<b>Amanhã</b><span>'+fmtD(d.follow)+'</span>':'<b>'+DOW[toD(d.follow).getDay()]+'</b><span>'+fmtD(d.follow)+'</span>';
+      return '<div class="ag"><span class="agd'+(x<=0?' red':'')+'">'+dt+'</span><button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+(jt?'Verificar ':'Cobrar ')+'<span class="quem" style="--c:'+corDe(d.status)+'"><i aria-hidden="true"></i>'+esc(quemCobrar(d))+'</span></span><span class="t2">'+esc(d.titulo||'Sem título')+(d.status!=='cliente'&&d.cliente?' · '+esc(cliNome(d.cliente)):'')+'</span></button>'+
+        (x<=0?'<button class="btn sm" data-act="cobreiDem" data-id="'+d.id+'">'+(jt?'Verifiquei':'Cobrei')+'</button>':'')+'</div>';}).join(''):'<div class="small">Nenhuma cobrança nos próximos 7 dias.</div>')+'</section>';}
+function coresHtml(){return '<section class="card"><div class="head"><h2>Cores das tarefas</h2><div style="display:flex;gap:8px"><button class="btn sm" data-act="coresPadrao">Voltar ao padrão</button><button class="btn sm primary" data-act="cores">Pronto</button></div></div>'+
+  '<div class="cores">'+['andamento','fazer','colega','cliente','junta','concluido'].map(function(k){return '<label class="corop"><input type="color" data-cor="'+k+'" value="'+corDe(k)+'"><span>'+stI(k).nome+'</span></label>';}).join('')+'</div></section>';}
+// (antigo) um bloco da lista: título discreto com a contagem e as linhas num cartão só
 function grupo(titulo,l,vazio,sub){if(!l.length&&!vazio)return '';
   var linhas='';if(sub){var g={};l.forEach(function(d){var k=sub(d);(g[k]=g[k]||[]).push(d);});Object.keys(g).sort().forEach(function(k){linhas+='<div class="tsub">'+esc(k)+'</div>'+g[k].map(demRow).join('');});}else linhas=l.map(demRow).join('');
   return '<section class="tgrupo"><h2>'+titulo+' <span>'+l.length+'</span></h2>'+(l.length?'<div class="tbox">'+linhas+'</div>':'<div class="tbox"><div class="empty" style="padding:14px 0">'+vazio+'</div></div>')+'</section>';}
@@ -551,17 +616,24 @@ function vRadar(){
       '<div style="display:flex;gap:8px;flex-wrap:wrap">'+(novas?'<button class="btn primary" data-act="impOk">Adicionar '+novas+' tarefa'+(novas>1?'s':'')+'</button>':'')+'<button class="btn" data-act="impNo">'+(novas?'Cancelar':'Fechar')+'</button></div></section>';}
   h+='<section class="card"><div class="qa"><input class="in" id="qaTit" placeholder="Nova tarefa (ex.: parecer sobre contrato X)" aria-label="Nova tarefa" autocomplete="off"><select class="in" data-qa="cliente" aria-label="Cliente da nova tarefa">'+cliOptions(ui.qaCli,'Sem cliente')+'</select><button class="btn primary" data-act="qaAdd">Adicionar</button></div></section>';
   var cids={};all.forEach(function(d){cids[d.cliente||'_']=1;});var ck=Object.keys(cids);
-  h+='<div class="tabsrow"><div class="seg" role="group" aria-label="Mostrar">'+[['comigo','Comigo',comigo.length],['aguardando','Esperando',aguard.length],['concluidas','Concluídas',conc.length]].map(function(x){return '<button data-act="aba" data-k="'+x[0]+'" aria-pressed="'+(aba===x[0])+'">'+x[1]+' <span class="small">'+x[2]+'</span></button>';}).join('')+'</div>'+
+  h+='<div class="tabsrow"><button class="btn" data-act="cores" aria-expanded="'+(!!ui.cores)+'">Cores</button>'+
     (ck.length>1?'<select class="in" data-rf aria-label="Filtrar por cliente"><option value="">Todos os clientes</option>'+ck.map(function(k){return '<option value="'+k+'"'+(f===k?' selected':'')+'>'+esc(k==='_'?'Sem cliente':cliNome(k))+'</option>';}).join('')+'</select>':'')+'</div>';
   if(!all.length)return h+'<section class="welcome"><h2>Suas tarefas</h2><p>Escreva acima cada trabalho (um parecer, a revisão de um contrato, um registro na Junta) e toque em <b>Adicionar</b>. Depois toque na tarefa para dizer onde ela está: com você, com o cliente, com outro advogado ou na Junta Comercial. Quando estiver esperando alguém, o app lembra de cobrar.</p></section>';
-  if(aba==='comigo'){h+=grupo('Fazendo',urg(comigo.filter(function(d){return d.status==='andamento';})),'Nada em andamento. Toque no ▶ de uma tarefa para começar o cronômetro.');
-    h+=grupo('A fazer',urg(comigo.filter(function(d){return d.status==='fazer';})),'Nada na fila.');}
-  else if(aba==='aguardando'){
-    if(!aguard.length)h+='<div class="tbox"><div class="empty" style="padding:14px 0">Nada esperando ninguém. Ao enviar algo, abra a tarefa e escolha com quem ela está.</div></div>';
-    h+=grupo('Com clientes',urg(aguard.filter(function(d){return d.status==='cliente';})));
-    h+=grupo('Com colegas',aguard.filter(function(d){return d.status==='colega';}),'',function(d){return (d.com||'Sem nome').trim();});
-    h+=grupo('Na Junta Comercial',urg(aguard.filter(function(d){return d.status==='junta';})));}
-  else h+=grupo('Concluídas',conc.sort(function(a,b){return (b.concluidoEm||'')<(a.concluidoEm||'')?-1:1;}).slice(0,60),'Nenhuma tarefa concluída ainda.');
+  if(ui.cores)h+=coresHtml();
+  h+=agendaHtml(at);
+  // duas colunas no computador: à esquerda o que está com você, à direita o que espera alguém
+  var porCob=function(l){return l.sort(function(a,b){return (a.follow||'9')<(b.follow||'9')?-1:(a.follow||'9')>(b.follow||'9')?1:0;});};
+  var bCol=aguard.filter(function(d){return d.status==='colega';}),bCli=aguard.filter(function(d){return d.status==='cliente';}),bJun=aguard.filter(function(d){return d.status==='junta';});
+  h+='<div class="quadro"><div class="qcol"><h2>Com você <small>'+comigo.length+'</small></h2>'+
+      bloco('andamento','Fazendo',urg(comigo.filter(function(d){return d.status==='andamento';})),'Nada em andamento. Toque no ▶ de uma tarefa para começar o cronômetro.')+
+      bloco('fazer','A fazer',urg(comigo.filter(function(d){return d.status==='fazer';})),'Nada na fila.')+'</div>'+
+    '<div class="qcol"><h2>Esperando alguém <small>'+aguard.length+'</small></h2>'+
+      (aguard.length?'':'<div class="bloco" style="--c:var(--line)"><div class="bcorpo"><div class="empty">Nada esperando ninguém. Ao enviar algo, abra a tarefa e diga com quem ela está.</div></div></div>')+
+      bloco('colega','Com colegas',bCol,null,corpoColegas(bCol))+
+      bloco('cliente','Com clientes',porCob(bCli))+
+      bloco('junta','Na Junta Comercial',porCob(bJun))+'</div></div>';
+  if(conc.length)h+='<div style="margin-top:16px"><button class="btn" data-act="verConc" aria-expanded="'+(!!ui.verConc)+'">'+(ui.verConc?'Esconder concluídas':'Ver concluídas ('+conc.length+')')+'</button></div>'+
+    (ui.verConc?'<div style="margin-top:12px">'+bloco('concluido','Concluídas',conc.sort(function(a,b){return (b.concluidoEm||'')<(a.concluidoEm||'')?-1:1;}).slice(0,60),'')+'</div>':'');
   return h;}
 /* janela da demanda */
 var dlgD=document.getElementById('dlgD'),dlgDB=document.getElementById('dlgDB'),demAberta=null;
@@ -570,7 +642,7 @@ function renderDem(){var d=demById(demAberta);if(!d){if(dlgD.open)dlgD.close();r
   var s=stI(d.status),m=demMin(d.id),ls=S.lanc.filter(function(l){return l.dem===d.id;}).sort(function(a,b){return a.data<b.data?1:-1;}),esp=espera(d),col=d.status==='colega',jt=d.status==='junta';
   var h='<div class="dhead"><input id="demTit" data-df="titulo" value="'+esc(d.titulo||'')+'" placeholder="O que é a tarefa? Ex.: parecer sobre contrato de distribuição" aria-label="Título da tarefa"><button class="ib" data-act="fecharDem" aria-label="Fechar" style="font-size:22px">×</button></div>';
   // 1) onde a tarefa está agora
-  h+='<div><div class="secao" id="tOnde">Onde está agora</div><div class="opts" role="group" aria-labelledby="tOnde">'+STS.map(function(x){return '<button class="opt" style="--c:'+x[2]+'" data-act="stDem" data-k="'+x[0]+'" aria-pressed="'+(x[0]===d.status)+'"><i aria-hidden="true"></i><span><b>'+x[1]+'</b><span>'+x[3]+'</span></span></button>';}).join('')+'</div></div>';
+  h+='<div><div class="secao" id="tOnde">Onde está agora</div><div class="opts" role="group" aria-labelledby="tOnde">'+STS.map(function(x){return '<button class="opt" style="--c:'+corDe(x[0])+'" data-act="stDem" data-k="'+x[0]+'" aria-pressed="'+(x[0]===d.status)+'"><i aria-hidden="true"></i><span><b>'+x[1]+'</b><span>'+x[3]+'</span></span></button>';}).join('')+'</div></div>';
   // 2) detalhes de quem está com ela e quando cobrar
   if(esp){var fol=[[1,'Amanhã'],[3,'Em 3 dias'],[7,'Em 1 semana']];
     h+='<div class="wbox" style="--c:'+s.cor+'">'+
@@ -766,6 +838,7 @@ function render(){
   var nAl=S?radarAlertas().length:0;
   document.getElementById('tabbar').innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===R.v?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>'+x[1]+(x[0]==='radar'&&nAl?'<b class="badge" aria-label="'+nAl+' pedem atenção">'+nAl+'</b>':'')+'</a>';}).join('');
   var v=document.getElementById('view');if(!S){v.innerHTML='<p class="small">Carregando…</p>';return;}
+  v.parentElement.classList.toggle('largo',R.v==='radar');
   v.innerHTML=R.v==='radar'?vRadar():R.v==='semana'?vSemana():R.v==='relatorios'?vRelatorios():R.v==='cadastros'?vCadastros():R.v==='perfil'?vPerfil():vHoje();
   var descs={};S.lanc.slice(-300).forEach(function(l){if(l.desc)descs[l.desc]=1;});document.getElementById('dlDesc').innerHTML=Object.keys(descs).map(function(d){return '<option value="'+esc(d)+'">';}).join('');
   var cols={};(S.dem||[]).forEach(function(d){if(d.com&&(d.status==='colega'||(d.hist||[]).some(function(x){return x.s==='colega';})))cols[d.com.trim()]=1;});
@@ -933,6 +1006,8 @@ document.addEventListener('click',function(e){
     save();if(dlgD.open)renderDem();render();
     if(a==='stDem'&&t.dataset.k==='colega'&&!dd0.com)refocus('demCom');return;
   case 'qaAdd':qaAdd();return;
+  case 'cores':ui.cores=!ui.cores;render();return;
+  case 'coresPadrao':S.cfg.cores={};commit();return;
   case 'hqMin':var hd=document.getElementById('hqDur');if(hd){hd.value=hhmm(+t.dataset.min);hd.focus();}return;
   case 'hqAdd':hqAdd();return;
   case 'impOk':var ni=importarTarefas();alert(ni+' tarefa'+(ni===1?' adicionada':'s adicionadas')+(cloud.uid?' e salvas na sua conta.':'. Entre na sua conta (Perfil) para salvar também na nuvem.'));return;
@@ -979,6 +1054,7 @@ document.addEventListener('change',function(e){
     if(k==='dem'){var fd0=demById(t.value);if(fd0){ui.f.cliente=fd0.cliente||'';ui.f.projeto=fd0.projeto||'';if(!ui.f.desc)ui.f.desc=fd0.titulo||'';}render();}return;}
   if(t.dataset.qa){ui.qaCli=t.value;return;}
   if(t.dataset.rf!=null){ui.rCli=t.value;render();return;}
+  if(t.dataset.cor){S.cfg.cores=S.cfg.cores||{};S.cfg.cores[t.dataset.cor]=t.value;commit();return;}
   if(t.dataset.df){var dm=demById(demAberta);if(!dm)return;var kf=t.dataset.df;dm[kf]=t.type==='checkbox'?t.checked:t.value.trim();if(kf==='cliente')dm.projeto='';
     if(kf==='exig'){dm.hist=dm.hist||[];dm.hist.push({d:TODAY,k:'nota',t:dm.exig?'A Junta fez exigência':'Exigência da Junta cumprida'});}
     if(kf==='com'&&dm.status==='colega'&&dm.com){var lh=(dm.hist||[])[dm.hist.length-1];if(lh&&lh.k==='st'&&lh.s==='colega'&&lh.d===TODAY)lh.t='Passou para '+dm.com;}
