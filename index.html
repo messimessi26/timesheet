@@ -215,6 +215,7 @@ dialog.wide{width:min(620px,calc(100% - 20px));max-height:calc(100dvh - 30px)}
 .cchip{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;line-height:1.5;
   background:color-mix(in srgb,var(--c) 22%,transparent);color:color-mix(in srgb,var(--c) 35%,var(--text));border:1px solid color-mix(in srgb,var(--c) 50%,transparent)}
 .cchip.big{font-size:13px;padding:3px 11px}
+.cchip.neutro{background:var(--soft);color:var(--text);border-color:var(--line)}
 .csub{display:flex;align-items:center;gap:8px;padding:12px 0 2px;border-top:1px solid var(--line)}
 .pcorpo>.csub:first-child{border-top:0}
 .quem2{color:color-mix(in srgb,var(--c) 40%,var(--text))}
@@ -734,8 +735,7 @@ function coresHtml(){var cols=colegasTodos(),sel=ui.corSel||'';
   return '<section class="card"><div class="head"><h2>Cores</h2><div style="display:flex;gap:8px"><button class="btn sm" data-act="coresPadrao">Voltar ao padrão</button><button class="btn sm primary" data-act="cores">Pronto</button></div></div>'+
     '<div class="small">Toque num item e escolha a cor.</div>'+
     secao('Status',['andamento','fazer','colega','cliente','junta','concluido'].map(function(k){return item('s:'+k,stI(k).nome);}),'')+
-    secao('Colegas',cols.map(function(n){return item('p:'+n,n);}),'Quando você passar uma tarefa para um colega, ele aparece aqui.')+
-    secao('Clientes',S.clientes.slice().sort(function(a,b){return a.nome.localeCompare(b.nome,'pt-BR');}).map(function(c){return item('c:'+c.id,c.nome);}),'Nenhum cliente cadastrado ainda.')+'</section>';}
+    secao('Colegas',cols.map(function(n){return item('p:'+n,n);}),'Quando você passar uma tarefa para um colega, ele aparece aqui.')+'</section>';}
 // (antigo) um bloco da lista: título discreto com a contagem e as linhas num cartão só
 function grupo(titulo,l,vazio,sub){if(!l.length&&!vazio)return '';
   var linhas='';if(sub){var g={};l.forEach(function(d){var k=sub(d);(g[k]=g[k]||[]).push(d);});Object.keys(g).sort().forEach(function(k){linhas+='<div class="tsub">'+esc(k)+'</div>'+g[k].map(demRow).join('');});}else linhas=l.map(demRow).join('');
@@ -793,7 +793,8 @@ function importHtml(){if(!ui.importar)return '';var li=ui.importar,novas=li.filt
     '<div style="display:flex;gap:8px;flex-wrap:wrap">'+(novas?'<button class="btn primary" data-act="impOk">Adicionar '+novas+' tarefa'+(novas>1?'s':'')+'</button>':'')+'<button class="btn" data-act="impNo">'+(novas?'Cancelar':'Fechar')+'</button></div></section>';}
 // Minhas: ▶ grande à esquerda; a tarefa rodando fica destacada com ■ para parar
 // etiqueta do cliente, na cor dele, ao lado do nome da tarefa
-function cliChip(id){if(!id||!cli(id))return '';return '<span class="cchip" style="--c:'+cliCor(id)+'">'+esc(cliNome(id))+'</span>';}
+// todos os clientes com a mesma etiqueta neutra (cinza-claro)
+function cliChip(id){if(!id||!cli(id))return '';return '<span class="cchip neutro">'+esc(cliNome(id))+'</span>';}
 function minhaRow(d){var a=S.ativo,on=!!(a&&a.dem===d.id),al=alertas(d),av=al[0],info=[d.status==='fazer'?'a fazer':'fazendo'];
   var hj=somaMin(S.lanc.filter(function(l){return l.dem===d.id&&l.data===TODAY;}))+(on?trabSeg(a,Date.now())/60:0);
   if(d.prazo&&!al.some(function(x){return x.p;}))info.push('prazo '+fmtD(d.prazo));if(hj>=1)info.push(hm(hj)+' hoje');
@@ -861,7 +862,7 @@ function blocosPorPessoa(lst){var g={};
   var corpo=function(b){if(b.tipo!=='clientes')return b.l.map(function(d){return pRow(d);}).join('');
     var pc={};b.l.forEach(function(d){(pc[d.cliente||'_']=pc[d.cliente||'_']||[]).push(d);});
     return Object.keys(pc).sort(function(x,y){return cliNome(x==='_'?'':x).localeCompare(cliNome(y==='_'?'':y),'pt-BR');}).map(function(c){var l=pc[c],id=c==='_'?'':c;
-      return '<div class="csub"><span class="cchip big" style="--c:'+cliCor(id)+'">'+esc(cliNome(id))+'</span><span class="small">'+l.length+' tarefa'+(l.length>1?'s':'')+'</span></div>'+l.map(function(d){return pRow(d,true);}).join('');}).join('');};
+      return '<div class="csub"><span class="cchip big neutro">'+esc(cliNome(id))+'</span><span class="small">'+l.length+' tarefa'+(l.length>1?'s':'')+'</span></div>'+l.map(function(d){return pRow(d,true);}).join('');}).join('');};
   var bl=Object.keys(g).map(function(k){var b=g[k];b.l.sort(function(x,y){return (x.follow||'9')<(y.follow||'9')?-1:1;});b.prox=b.l.map(function(d){return d.follow;}).filter(Boolean).sort()[0]||'9';return b;});
   bl.sort(function(a,b){return a.prox<b.prox?-1:a.prox>b.prox?1:a.nome.localeCompare(b.nome);});
   return bl.map(function(b){var cb=b.prox!=='9'?cobrarInfo({status:b.tipo==='Junta'?'junta':'colega',follow:b.prox}):null;
