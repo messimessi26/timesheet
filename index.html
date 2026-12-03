@@ -276,7 +276,9 @@ button.cktx{cursor:pointer}
 .pl2 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .pl2[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--text);font-weight:700}
 .wline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));background:color-mix(in srgb,var(--c) 6%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px}
-.wtx{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wtx{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1 1 220px;min-width:0}
+.wcom{display:flex;align-items:center;gap:6px;flex:1 1 200px;min-width:0;font-size:13px;color:var(--muted);font-weight:600}
+.wcom input{flex:1;min-width:0;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;font-weight:700;color:var(--text);background:var(--card)}
 .wbt{display:flex;gap:6px;flex-wrap:wrap}
 .dacts{display:flex;gap:8px}
 .dacts .btn{flex:1;display:inline-flex;gap:6px}
@@ -932,7 +934,11 @@ function renderDem(){var d=demById(demAberta);if(!d){if(dlgD.open)dlgD.close();r
   h+='<div class="pills" role="group" aria-label="Situação da tarefa">'+STS.map(function(x){return '<button class="pl2" style="--c:'+corDe(x[0])+'" data-act="stDem" data-k="'+x[0]+'" aria-pressed="'+(x[0]===d.status)+'" title="'+esc(x[3])+'"><i aria-hidden="true"></i>'+(x[0]==='junta'?'Na Junta':x[1])+'</button>';}).join('')+'</div>';
   // esperando alguém: com quem, quando cobrar e os dois botões do dia a dia
   if(esp){var cb=cobrarInfo(d);
-    h+='<div class="wline" style="--c:'+s.cor+'"><div class="wtx"><b>'+esc(ondeTxt(d))+'</b>'+(d.desde?' <span class="small">'+haTxt(d.desde)+'</span>':'')+(cb?' <span class="pill '+cb.n+'">'+esc(cb.t)+'</span>':'')+(jt&&d.exig?' <span class="pill red">exigência</span>':'')+'</div>'+
+    // com quem está: editável aqui mesmo (colega, contato do cliente ou qual Junta)
+    var campo=col?'<label class="wcom"><span>Com</span><input type="text" id="demCom" data-df="com" list="dlColegas" value="'+esc(d.com||'')+'" placeholder="nome do colega" autocomplete="off"></label>'
+      :jt?'<label class="wcom"><span>Na</span><input type="text" id="demJunta" data-df="junta" list="dlJuntas" value="'+esc(d.junta||'')+'" placeholder="Junta (ex.: JUCISRS)" autocomplete="off"></label>'
+      :'<label class="wcom"><span>Com o cliente · contato</span><input type="text" id="demCom" data-df="com" value="'+esc(d.com||'')+'" placeholder="opcional (ex.: Ana)" autocomplete="off"></label>';
+    h+='<div class="wline" style="--c:'+s.cor+'"><div class="wtx">'+campo+(d.desde?' <span class="small">'+haTxt(d.desde)+'</span>':'')+(cb?' <span class="pill '+cb.n+'">'+esc(cb.t)+'</span>':'')+(jt&&d.exig?' <span class="pill red">exigência</span>':'')+'</div>'+
       '<div class="wbt"><button class="btn sm" data-act="cobreiDem">'+(jt?'Verifiquei hoje':'Cobrei hoje')+'</button>'+(jt?'<button class="btn sm" data-act="stDem" data-k="concluido" data-nota="Registrado na Junta">Registrado</button>':'<button class="btn sm" data-act="retornoDem">Voltou para mim</button>')+'</div></div>';}
   // ações principais
   h+='<div class="dacts">'+(d.status==='concluido'?'':on?'<button class="btn stop" data-act="parar">'+STOPI+' Parar e salvar</button>':'<button class="btn primary" data-act="trabDem" data-id="'+d.id+'">'+PLAY+' Iniciar cronômetro</button>')+
@@ -957,9 +963,8 @@ function renderDem(){var d=demById(demAberta);if(!d){if(dlgD.open)dlgD.close();r
       (esp||d.status==='concluido'?'':'<label class="field">Lembrar de olhar em<input type="date" data-df="follow" value="'+esc(d.follow||'')+'"></label>')+'</div>';
     if(esp){var fol=[[1,'Amanhã'],[3,'Em 3 dias'],[7,'Em 1 semana']];
     h+='<div class="wbox" style="--c:'+s.cor+'">'+
-      (jt?'<div class="fields"><label class="field">Junta<input type="text" id="demJunta" data-df="junta" list="dlJuntas" value="'+esc(d.junta||'')+'" placeholder="Ex.: JUCISRS"></label><label class="field">Nº do protocolo<input type="text" data-df="prot" value="'+esc(d.prot||'')+'" placeholder="Ex.: 25/123456-7" inputmode="text"></label></div>'+
-          '<label class="chk"><input type="checkbox" data-df="exig"'+(d.exig?' checked':'')+'> A Junta fez exigência (precisa de providência)</label>'
-        :'<label class="field">'+(col?'Com qual advogado?':'Com quem no cliente? (opcional)')+'<input type="text" id="demCom" data-df="com" list="dlColegas" value="'+esc(d.com||'')+'" placeholder="'+(col?'Ex.: Dr. Marcos':'Ex.: Ana, do jurídico')+'"></label>')+
+      (jt?'<div class="fields"><label class="field">Nº do protocolo<input type="text" data-df="prot" value="'+esc(d.prot||'')+'" placeholder="Ex.: 25/123456-7" inputmode="text"></label></div>'+
+          '<label class="chk"><input type="checkbox" data-df="exig"'+(d.exig?' checked':'')+'> A Junta fez exigência (precisa de providência)</label>':'')+
       '<div class="small">'+(jt?'Protocolado':col?'Passou para o colega':'Enviado ao cliente')+' em '+fmtD(d.desde||TODAY)+(d.desde&&diasAte(d.desde)<0?' ('+haTxt(d.desde)+')':'')+'.</div>'+
       '<div class="fields" style="align-items:end"><label class="field">'+(jt?'Verificar andamento em':'Cobrar em')+'<input type="date" data-df="follow" value="'+esc(d.follow||'')+'"></label>'+
         '<div class="chips">'+fol.map(function(n){var v=addDays(TODAY,n[0]);return '<button class="chip" style="padding:6px 12px;font-size:13px" data-act="followDem" data-n="'+n[0]+'" aria-pressed="'+(d.follow===v)+'">'+n[1]+'</button>';}).join('')+'</div></div>'+
