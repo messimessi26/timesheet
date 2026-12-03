@@ -167,7 +167,7 @@ var ICON={
 // cada app continua no próprio endereço; aqui ele abre dentro da central, com o visual da central
 var APPS={financas:{nome:'Finanças',url:'/finance/',cor:'var(--fin)'},treino:{nome:'Treino',url:'/Academia/',cor:'var(--trei)'},timesheet:{nome:'Timesheet',url:'/timesheet/',cor:'var(--ts)'}};
 var SEC=['inicio','financas','treino','timesheet'],NOMES={inicio:'Início',financas:'Finanças',treino:'Treino',timesheet:'Timesheet'},COR={inicio:'var(--text)',financas:'var(--fin)',treino:'var(--trei)',timesheet:'var(--ts)'};
-var atual='inicio',titulo=document.title;
+var atual='inicio',titulo=document.title,VER='?v='+Date.now().toString(36);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function pad(n){return String(n).padStart(2,'0');}
 function hm(min){min=Math.round(min||0);return Math.floor(min/60)+'h'+pad(min%60);}
@@ -236,11 +236,12 @@ function pintaMenu(){var ts=RES.timesheet,n=ts&&ts.nAlertas||0;
 
 /* ---------- abrir os apps ---------- */
 function frame(k,sub){var p=document.getElementById('p-'+k),f=p.querySelector('iframe');
-  if(!f){f=document.createElement('iframe');f.title=APPS[k].nome;f.src=APPS[k].url+(sub?'#'+sub:'');
+  // ?v=… faz o navegador buscar sempre a versão mais nova do app (o GitHub deixa guardar 10 min)
+  if(!f){f=document.createElement('iframe');f.title=APPS[k].nome;f.src=APPS[k].url+VER+(sub?'#'+sub:'');
     // aplica o visual assim que a página do app começa a montar, e de novo quando termina
     var tenta=setInterval(function(){try{if(f.contentDocument&&f.contentDocument.head&&f.contentWindow.location.href!=='about:blank'){tematiza(k,f);}}catch(e){}},60);
     f.addEventListener('load',function(){clearInterval(tenta);f._ok=true;tematiza(k,f);p.querySelector('.carregando').hidden=true;});p.appendChild(f);}
-  else if(sub){if(f._ok){try{f.contentWindow.location.hash=sub;}catch(e){f.src=APPS[k].url+'#'+sub;}}else f.src=APPS[k].url+'#'+sub;}
+  else if(sub){if(f._ok){try{f.contentWindow.location.hash=sub;}catch(e){f.src=APPS[k].url+VER+'#'+sub;}}else f.src=APPS[k].url+VER+'#'+sub;}
   return f;}
 function vai(k,sub){
   if(SEC.indexOf(k)<0)k='inicio';atual=k;
