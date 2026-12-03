@@ -210,6 +210,38 @@ dialog.wide{width:min(620px,calc(100% - 20px));max-height:calc(100dvh - 30px)}
 .aviso.amb{color:var(--st2)}
 .urg{color:var(--red);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
 .chev{color:var(--muted);flex-shrink:0}
+/* tela Trabalho */
+.tbar{position:sticky;top:8px;z-index:15;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:10px 14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(17,24,39,.10)}
+html.central .tbar{top:66px}
+.tbar.idle{border:1px dashed var(--line);box-shadow:none;position:static}
+.tbar.pausa{border-color:var(--muted)}
+.tb-planta{width:46px;flex-shrink:0;display:flex;justify-content:center}
+.tb-txt{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tb-txt b{font-size:15px}
+.tb-txt span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-clock{font-size:28px!important;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--acc);line-height:1.1}
+.tbar.pausa .tb-clock{color:var(--muted)}
+.tb-ativ{height:34px!important;font-size:13px!important;margin-top:4px;max-width:340px}
+.tb-bt{display:flex;gap:8px;flex-wrap:wrap}
+.tb-bt .btn{display:inline-flex;gap:6px}
+.abas{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.abas .seg{flex:1 1 260px}
+.abas .seg button{font-size:15px;padding:11px 8px}
+.abas select.in{flex:0 1 210px;width:auto}
+.lista2{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 14px;margin-bottom:14px}
+.mrow,.erow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft)}
+.lista2>:last-child{border-bottom:0}
+.mrow.on{background:color-mix(in srgb,var(--acc) 7%,transparent);margin:0 -14px;padding:12px 14px}
+.mplay{width:46px;height:46px;border-radius:50%;border:0;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.mplay:hover{background:color-mix(in srgb,var(--c) 25%,transparent)}
+.mrow.on .mplay{background:var(--warn);color:#fff}
+.mplay.feito{font-weight:800;cursor:default}
+.erow .ini{width:42px;height:42px;font-size:14px}
+.tipo{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:4px}
+.glab{display:flex;align-items:baseline;gap:8px;margin:14px 4px 8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.glab.red{color:var(--red)}
+.glab span{font-weight:600}
+.chips .chip[aria-pressed="true"][style]{background:var(--c);border-color:var(--c)}
 /* quadro de tarefas */
 .app.largo{max-width:1180px}
 .quadro{display:grid;gap:18px;align-items:start}
@@ -635,6 +667,74 @@ function vRadar(){
   if(conc.length)h+='<div style="margin-top:16px"><button class="btn" data-act="verConc" aria-expanded="'+(!!ui.verConc)+'">'+(ui.verConc?'Esconder concluídas':'Ver concluídas ('+conc.length+')')+'</button></div>'+
     (ui.verConc?'<div style="margin-top:12px">'+bloco('concluido','Concluídas',conc.sort(function(a,b){return (b.concluidoEm||'')<(a.concluidoEm||'')?-1:1;}).slice(0,60),'')+'</div>':'');
   return h;}
+/* ---------- tela Trabalho: cronômetro no topo + abas Minhas / Esperando ---------- */
+var PLAYI='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+var STOPI='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
+var PAUSEI='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+function timerBar(){var a=S.ativo;
+  if(!a)return '<section class="tbar idle"><div class="tb-txt"><b>Nenhum cronômetro ligado</b><span>Toque no ▶ de uma tarefa para começar.</span></div>'+
+    '<div class="tb-bt"><button class="btn sm" data-act="novoLanc">Lançar horas</button><button class="btn sm" data-act="iniciar">'+PLAY+' Sem tarefa</button></div></section>';
+  var now=Date.now(),p=a.pausa,d=a.dem&&demById(a.dem),tit=d?(d.titulo||'Sem título'):(a.desc||'Sem tarefa'),seq=Math.floor(seqSeg(a,now)/60);
+  return '<section class="tbar'+(p?' pausa':'')+'" aria-label="Cronômetro"><div class="tb-planta"'+(p?'':' data-planta="m"')+'>'+planta(p?0:seq,p?'pausa':'cresce',46)+'</div>'+
+    '<div class="tb-txt"><b class="tb-clock" data-run>'+hms(trabSeg(a,now))+'</b><span>'+(p?'Em pausa · ':'')+esc(tit)+(a.cliente?' · '+esc(cliNome(a.cliente)):'')+'</span>'+
+    '<select class="tb-ativ" data-at="ativ" aria-label="Atividade do Espaider">'+ativOptions(a.ativ)+'</select></div>'+
+    '<div class="tb-bt">'+(p?'<button class="btn sm" data-act="retomar">'+PLAY+' Voltar</button>':'<button class="btn sm" data-act="pausar" data-min="0">'+PAUSEI+' Pausar</button>')+
+    '<button class="btn sm stop" data-act="parar">'+STOPI+' Parar e salvar</button></div></section>';}
+function importHtml(){if(!ui.importar)return '';var li=ui.importar,novas=li.filter(function(x){return !jaExiste(x);}).length;
+  return '<section class="card" style="border:2px solid var(--acc)"><h2>Recebi '+li.length+' tarefa'+(li.length>1?'s':'')+' pelo link</h2><div class="small">Confira a lista e toque em Adicionar. Clientes que ainda não existem são criados; tarefas que já existem são puladas.</div>'+
+    '<div class="tbox" style="box-shadow:none;padding:0">'+li.map(function(x){var onde=espera({status:x.status})?ondeTxt(x):stI(x.status).nome;
+      return '<div class="trow"><span class="tmain" style="cursor:default"><span class="t1">'+esc(x.titulo)+'</span><span class="t2">'+esc((x.cliente||'Sem cliente')+' · '+onde+(x.prazo?' · prazo '+fmtD(x.prazo):''))+'</span>'+
+        (x.nota?'<span class="t2">'+esc(x.nota)+'</span>':'')+(jaExiste(x)?'<span class="aviso amb">Já existe, será pulada</span>':'')+'</span></div>';}).join('')+'</div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+(novas?'<button class="btn primary" data-act="impOk">Adicionar '+novas+' tarefa'+(novas>1?'s':'')+'</button>':'')+'<button class="btn" data-act="impNo">'+(novas?'Cancelar':'Fechar')+'</button></div></section>';}
+// Minhas: ▶ grande à esquerda; a tarefa rodando fica destacada com ■ para parar
+function minhaRow(d){var a=S.ativo,on=!!(a&&a.dem===d.id),al=alertas(d),av=al[0],info=[esc(cliNome(d.cliente)),d.status==='fazer'?'a fazer':'fazendo'];
+  var hj=somaMin(S.lanc.filter(function(l){return l.dem===d.id&&l.data===TODAY;}))+(on?trabSeg(a,Date.now())/60:0);
+  if(d.prazo&&!al.some(function(x){return x.p;}))info.push('prazo '+fmtD(d.prazo));if(hj>=1)info.push(hm(hj)+' hoje');
+  return '<div class="mrow'+(on?' on':'')+'" style="--c:'+corDe(d.status)+'"><button class="mplay" data-act="'+(on?'parar':'trabDem')+'" data-id="'+d.id+'" aria-label="'+(on?'Parar e salvar: ':'Iniciar cronômetro: ')+esc(d.titulo||'tarefa')+'">'+(on?STOPI:PLAYI)+'</button>'+
+    '<button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+(d.prio==='alta'?'<span class="urg">Urgente</span>':'')+esc(d.titulo||'Sem título')+'</span><span class="t2"><i class="cdot" style="background:'+cliCor(d.cliente)+'"></i>'+info.join(' · ')+'</span>'+
+    (av?'<span class="aviso '+av.n+'">'+esc(av.t)+'</span>':'')+'</button>'+CHEV+'</div>';}
+// Esperando: quem está com a tarefa (iniciais na cor do tipo), qual tarefa e quando cobrar
+var TIPO_NOME={colega:'colega',cliente:'cliente',junta:'Junta'};
+function esperaRow(d){var c=corDe(d.status),cb=cobrarInfo(d),jt=d.status==='junta',al=alertas(d).filter(function(a){return !a.c;}),av=al[0];
+  var quem=d.status==='colega'?(d.com||'Colega sem nome'):jt?(d.junta||'Junta Comercial'):cliNome(d.cliente)+(d.com?' ('+d.com+')':'');
+  return '<div class="erow"><span class="ini" style="background:'+c+';color:'+sobre(c)+'" aria-hidden="true">'+esc(jt?'JC':iniciais(d.status==='cliente'?cliNome(d.cliente):quem))+'</span>'+
+    '<button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+esc(quem)+' <span class="tipo" style="color:'+c+'">'+TIPO_NOME[d.status]+'</span></span>'+
+    '<span class="t2">'+esc(d.titulo||'Sem título')+(d.status!=='cliente'&&d.cliente?' · '+esc(cliNome(d.cliente)):'')+(jt&&d.prot?' · prot. '+esc(d.prot):'')+'</span>'+(av?'<span class="aviso '+av.n+'">'+esc(av.t)+'</span>':'')+'</button>'+
+    '<span class="tdir">'+(cb?'<span class="pill '+cb.n+'">'+esc(cb.t)+'</span>':'<span class="pill">sem data</span>')+(cb&&cb.x<=0?'<button class="btn sm" data-act="cobreiDem" data-id="'+d.id+'">'+(jt?'Verifiquei':'Cobrei')+'</button>':'')+'</span></div>';}
+function vTrabalho(){
+  var all=S.dem||[],f=ui.rCli,vis=function(d){return !f||(f==='_'?!d.cliente:d.cliente===f);},aba=ui.aba==='esperando'?'esperando':'minhas';
+  var at=demAtivas().filter(vis),minhas=at.filter(function(d){return !espera(d);}),esp=at.filter(espera),conc=all.filter(function(d){return d.status==='concluido'&&vis(d);});
+  var vencidas=esp.filter(function(d){return d.follow&&d.follow<=TODAY;}).length;
+  var h=timerBar()+importHtml();
+  h+='<section class="card"><div class="qa"><input class="in" id="qaTit" placeholder="Nova tarefa (escreva e aperte Enter)" aria-label="Nova tarefa" autocomplete="off"><select class="in" data-qa="cliente" aria-label="Cliente da nova tarefa">'+cliOptions(ui.qaCli,'Sem cliente')+'</select><button class="btn primary" data-act="qaAdd">Adicionar</button></div></section>';
+  var cids={};all.forEach(function(d){cids[d.cliente||'_']=1;});var ck=Object.keys(cids);
+  h+='<div class="abas"><div class="seg" role="tablist" aria-label="Tarefas">'+
+      '<button role="tab" data-act="aba" data-k="minhas" aria-selected="'+(aba==='minhas')+'" aria-pressed="'+(aba==='minhas')+'">Minhas <span class="small">'+minhas.length+'</span></button>'+
+      '<button role="tab" data-act="aba" data-k="esperando" aria-selected="'+(aba==='esperando')+'" aria-pressed="'+(aba==='esperando')+'">Esperando <span class="small">'+esp.length+'</span>'+(vencidas?'<b class="badge" style="position:static;display:inline-flex;vertical-align:1px;margin-left:6px" aria-label="'+vencidas+' para cobrar">'+vencidas+'</b>':'')+'</button></div>'+
+    (ck.length>1?'<select class="in" data-rf aria-label="Filtrar por cliente"><option value="">Todos os clientes</option>'+ck.map(function(k){return '<option value="'+k+'"'+(f===k?' selected':'')+'>'+esc(k==='_'?'Sem cliente':cliNome(k))+'</option>';}).join('')+'</select>':'')+'</div>';
+  if(aba==='minhas'){
+    var a=S.ativo,ord={andamento:0,fazer:1};
+    minhas.sort(function(x,y){var ox=a&&a.dem===x.id?-1:ord[x.status],oy=a&&a.dem===y.id?-1:ord[y.status];return ox-oy;});
+    h+='<section class="lista2">'+(minhas.length?minhas.map(minhaRow).join(''):'<div class="empty" style="padding:18px 16px">Nenhuma tarefa com você. Escreva uma acima e aperte Enter.</div>')+'</section>';
+    var l=doDia(TODAY),tot=somaMin(l),meta=ehUtil(TODAY)?(+S.cfg.metaDia||0)*60:0,pend=S.lanc.filter(function(x){return !x.esp;}).length;
+    h+='<section class="card"><div class="head"><h2>Hoje: '+hm(tot)+(meta?' <span class="small">de '+hm(meta)+'</span>':'')+'</h2>'+(l.length?'<button class="btn sm ghost" data-act="verHoje" aria-expanded="'+(!!ui.verHoje)+'">'+(ui.verHoje?'Esconder':'Ver')+' lançamentos ('+l.length+')</button>':'')+'</div>'+(meta?metaBar(tot,meta):'')+
+      (ui.verHoje&&l.length?'<ul class="list">'+l.map(function(x){return lancLi(x);}).join('')+'</ul>':'')+
+      (pend?'<a class="small" href="#relatorios">'+pend+' lançamento'+(pend>1?'s':'')+' ainda não '+(pend>1?'estão':'está')+' no Espaider</a>':'')+'</section>';
+    if(conc.length)h+='<div><button class="btn ghost sm" data-act="verConc" aria-expanded="'+(!!ui.verConc)+'">'+(ui.verConc?'Esconder concluídas':'Ver concluídas ('+conc.length+')')+'</button></div>'+
+      (ui.verConc?'<section class="lista2" style="margin-top:10px">'+conc.sort(function(x,y){return (y.concluidoEm||'')<(x.concluidoEm||'')?-1:1;}).slice(0,60).map(function(d){return '<div class="mrow" style="--c:'+corDe('concluido')+'"><span class="mplay feito" aria-hidden="true">✓</span><button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+esc(d.titulo||'Sem título')+'</span><span class="t2">'+esc(cliNome(d.cliente))+' · concluída em '+fmtD(d.concluidoEm||TODAY)+'</span></button>'+CHEV+'</div>';}).join('')+'</section>':'');
+  }else{
+    var tp=ui.tipo||'',cnt=function(k){return esp.filter(function(d){return d.status===k;}).length;};
+    h+='<div class="chips" role="group" aria-label="Mostrar">'+[['','Todos',esp.length],['colega','Colegas',cnt('colega')],['cliente','Clientes',cnt('cliente')],['junta','Junta',cnt('junta')]].map(function(x){
+        return '<button class="chip" data-act="tipo" data-k="'+x[0]+'" aria-pressed="'+(tp===x[0])+'"'+(x[0]?' style="--c:'+corDe(x[0])+'"':'')+'>'+(x[0]?'<i class="cdot" style="background:'+corDe(x[0])+'"></i>':'')+x[1]+' '+x[2]+'</button>';}).join('')+
+      '<button class="chip" data-act="cores" aria-expanded="'+(!!ui.cores)+'">Cores</button></div>';
+    if(ui.cores)h+=coresHtml();
+    var lst=esp.filter(function(d){return !tp||d.status===tp;}),grupos=[['Atrasadas',function(x){return x<0;}],['Hoje',function(x){return x===0;}],['Amanhã',function(x){return x===1;}],['Esta semana',function(x){return x>1&&x<=7;}],['Mais para frente',function(x){return x>7;}]];
+    if(!lst.length)h+='<section class="lista2"><div class="empty" style="padding:18px 16px">Nada esperando ninguém. Quando enviar algo, abra a tarefa e diga com quem ela está.</div></section>';
+    var comData=lst.filter(function(d){return d.follow;}).sort(function(x,y){return x.follow<y.follow?-1:x.follow>y.follow?1:0;}),semData=lst.filter(function(d){return !d.follow;});
+    grupos.forEach(function(g){var l2=comData.filter(function(d){return g[1](diasAte(d.follow));});if(l2.length)h+='<h3 class="glab'+(g[0]==='Atrasadas'||g[0]==='Hoje'?' red':'')+'">'+g[0]+' <span>'+l2.length+'</span></h3><section class="lista2">'+l2.map(esperaRow).join('')+'</section>';});
+    if(semData.length)h+='<h3 class="glab">Sem data para cobrar <span>'+semData.length+'</span></h3><section class="lista2">'+semData.map(esperaRow).join('')+'</section>';
+  }
+  return h;}
 /* janela da demanda */
 var dlgD=document.getElementById('dlgD'),dlgDB=document.getElementById('dlgDB'),demAberta=null;
 function abrirDem(id,foco){demAberta=id;renderDem();if(!dlgD.open)dlgD.showModal();if(foco)refocus('demTit');else dlgD.scrollTop=0;}
@@ -700,9 +800,11 @@ function hqAdd(){var d=demById(demAberta);if(!d)return;var g=function(id){return
   if(ativ)ui.f.ativ=ativ;save();renderDem();render();refocus('hqDur');}
 dlgD.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.target.id==='hqDur'||e.target.id==='hqDesc')){e.preventDefault();hqAdd();}});
 function addNota(){var d=demById(demAberta),el=document.getElementById('demNota');if(!d||!el)return;var t=el.value.trim();if(!t)return;d.hist=d.hist||[];d.hist.push({d:TODAY,k:'nota',t:t});save();renderDem();render();refocus('demNota');}
-function trabDem(id){var d=demById(id);if(!d)return;if(S.ativo){alert('Já tem um cronômetro ligado. Pare ele primeiro.');return;}
-  fecharDem();
-  iniciar({cliente:d.cliente,projeto:d.projeto,ativ:ui.f.ativ,desc:d.titulo,fat:true,dem:d.id});if(location.hash!=='#hoje')location.hash='hoje';}
+// ▶ numa tarefa: se já tem cronômetro ligado em outra, salva ele e troca
+function trabDem(id){var d=demById(id);if(!d)return;if(S.ativo&&S.ativo.dem===id)return;
+  fecharDem();if(S.ativo){parar();if(S.ativo)return;}
+  var ult=S.lanc.filter(function(l){return l.dem===id&&l.ativ;}).slice(-1)[0];
+  iniciar({cliente:d.cliente,projeto:d.projeto,ativ:ult?ult.ativ:ui.f.ativ,desc:d.titulo,fat:true,dem:d.id});if(location.hash!=='#hoje')location.hash='hoje';}
 // jardim: cada sequência de trabalho sem pausa acima do mínimo vira uma árvore
 function focoDe(ini,fim){var am=+S.cfg.arvoreMin||25,js=(S.jardim||[]).filter(function(j){return j.data>=ini&&j.data<=fim;}),ls=S.lanc.filter(function(l){return l.data>=ini&&l.data<=fim;});
   return {js:js,arv:js.filter(function(j){return j.min>=am&&!j.murcha;}),mur:js.filter(function(j){return j.murcha;}).length,maior:js.reduce(function(m,j){return Math.max(m,j.min);},0),
@@ -809,8 +911,9 @@ function vPerfil(){var c=S.cfg;
     '<section class="card"><h2>Aparência</h2><div class="seg"><button data-theme-set="light">Claro</button><button data-theme-set="dark">Escuro</button><button data-theme-set="auto">Automático</button></div></section>';}
 
 /* ---------- roteamento ---------- */
-var TABS=[['hoje','Hoje','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'],['radar','Tarefas','<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>'],['semana','Semana','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],['relatorios','Relatórios','<path d="M3 20h18M6 16v-5M11 16V8M16 16v-3M21 16V5"/>'],['cadastros','Cadastros','<path d="M4 6h16M4 12h16M4 18h10"/>'],['perfil','Perfil','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
-function parseHash(){if(lerLinkTarefas()){R={v:'radar'};return;}var h=(location.hash||'').slice(1);R={v:TABS.some(function(t){return t[0]===h;})?h:'hoje'};}
+var TABS=[['hoje','Trabalho','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'],['semana','Semana','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],['relatorios','Relatórios','<path d="M3 20h18M6 16v-5M11 16V8M16 16v-3M21 16V5"/>'],['cadastros','Cadastros','<path d="M4 6h16M4 12h16M4 18h10"/>'],['perfil','Perfil','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
+// #radar (endereço antigo das Tarefas) abre a tela Trabalho
+function parseHash(){if(lerLinkTarefas()){R={v:'hoje'};return;}var h=(location.hash||'').slice(1);if(h==='radar')h='hoje';R={v:TABS.some(function(t){return t[0]===h;})?h:'hoje'};}
 /* link para adicionar várias tarefas de uma vez: #add/<JSON codificado>
    {"t":[{"titulo":"...","cliente":"Nome do cliente","status":"fazer|andamento|cliente|colega|junta","com":"...","prazo":"AAAA-MM-DD",
           "desde":"AAAA-MM-DD","follow":"AAAA-MM-DD","junta":"JUCISRS","prot":"...","exig":true,"prio":"alta","nota":"..."}]}
@@ -836,10 +939,9 @@ function importarTarefas(){var n=0;S.dem=S.dem||[];
 function render(){
   TODAY=today();
   var nAl=S?radarAlertas().length:0;
-  document.getElementById('tabbar').innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===R.v?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>'+x[1]+(x[0]==='radar'&&nAl?'<b class="badge" aria-label="'+nAl+' pedem atenção">'+nAl+'</b>':'')+'</a>';}).join('');
+  document.getElementById('tabbar').innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===R.v?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>'+x[1]+(x[0]==='hoje'&&nAl?'<b class="badge" aria-label="'+nAl+' pedem atenção">'+nAl+'</b>':'')+'</a>';}).join('');
   var v=document.getElementById('view');if(!S){v.innerHTML='<p class="small">Carregando…</p>';return;}
-  v.parentElement.classList.toggle('largo',R.v==='radar');
-  v.innerHTML=R.v==='radar'?vRadar():R.v==='semana'?vSemana():R.v==='relatorios'?vRelatorios():R.v==='cadastros'?vCadastros():R.v==='perfil'?vPerfil():vHoje();
+  v.innerHTML=R.v==='hoje'?vTrabalho():R.v==='semana'?vSemana():R.v==='relatorios'?vRelatorios():R.v==='cadastros'?vCadastros():R.v==='perfil'?vPerfil():vHoje();
   var descs={};S.lanc.slice(-300).forEach(function(l){if(l.desc)descs[l.desc]=1;});document.getElementById('dlDesc').innerHTML=Object.keys(descs).map(function(d){return '<option value="'+esc(d)+'">';}).join('');
   var cols={};(S.dem||[]).forEach(function(d){if(d.com&&(d.status==='colega'||(d.hist||[]).some(function(x){return x.s==='colega';})))cols[d.com.trim()]=1;});
   document.getElementById('dlColegas').innerHTML=Object.keys(cols).sort().map(function(n){return '<option value="'+esc(n)+'">';}).join('');
@@ -872,7 +974,7 @@ setInterval(function(){
     if(plano&&-falta>(+S.cfg.tol||5)*60&&!a.pausa.murchou){a.pausa.murchou=true;save();render();}
   }else document.title='⏱ '+hms(trabSeg(a,now))+' · '+TITULO;
   // a planta cresce a cada minuto
-  var m=Math.floor(seqSeg(a,now)/60);if(!a.pausa&&ui.plantaMin!==m){ui.plantaMin=m;document.querySelectorAll('[data-planta]').forEach(function(el){el.innerHTML=planta(m,'cresce',el.dataset.planta==='p'?90:150);});
+  var m=Math.floor(seqSeg(a,now)/60);if(!a.pausa&&ui.plantaMin!==m){ui.plantaMin=m;document.querySelectorAll('[data-planta]').forEach(function(el){el.innerHTML=planta(m,'cresce',el.dataset.planta==='m'?46:el.dataset.planta==='p'?90:150);});
     var est=document.querySelector('[data-estagio]');if(est)est.textContent=estagio(m).nome;
     if(m===50)render();}
 },1000);
@@ -1007,6 +1109,8 @@ document.addEventListener('click',function(e){
     if(a==='stDem'&&t.dataset.k==='colega'&&!dd0.com)refocus('demCom');return;
   case 'qaAdd':qaAdd();return;
   case 'cores':ui.cores=!ui.cores;render();return;
+  case 'tipo':ui.tipo=t.dataset.k;render();return;
+  case 'verHoje':ui.verHoje=!ui.verHoje;render();return;
   case 'coresPadrao':S.cfg.cores={};commit();return;
   case 'hqMin':var hd=document.getElementById('hqDur');if(hd){hd.value=hhmm(+t.dataset.min);hd.focus();}return;
   case 'hqAdd':hqAdd();return;
