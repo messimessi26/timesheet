@@ -217,7 +217,10 @@ dialog.wide{width:min(620px,calc(100% - 20px));max-height:calc(100dvh - 30px)}
 .cchip.big{font-size:13px;padding:3px 11px}
 .cchip.neutro{background:var(--soft);color:var(--text);border-color:var(--line)}
 .csub{display:flex;align-items:center;gap:8px;padding:12px 0 2px;border-top:1px solid var(--line)}
-.pcorpo>.csub:first-child{border-top:0}
+.pcorpo>.csub:first-child,.lista2>.csub:first-child{border-top:0}
+.lista2>.csub{padding-top:14px}
+.pill.prazo{font-size:12.5px;padding:5px 11px}
+.pill.sem{color:var(--muted);background:transparent;border:1px dashed var(--line)}
 .quem2{color:color-mix(in srgb,var(--c) 40%,var(--text))}
 .cktag,.clab{color:color-mix(in srgb,var(--c) 35%,var(--text))!important;background:color-mix(in srgb,var(--c) 22%,transparent)!important}
 .corbtn{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;font-weight:600;color:var(--text);text-align:left;min-width:0}
@@ -795,12 +798,16 @@ function importHtml(){if(!ui.importar)return '';var li=ui.importar,novas=li.filt
 // etiqueta do cliente, na cor dele, ao lado do nome da tarefa
 // todos os clientes com a mesma etiqueta neutra (cinza-claro)
 function cliChip(id){if(!id||!cli(id))return '';return '<span class="cchip neutro">'+esc(cliNome(id))+'</span>';}
-function minhaRow(d){var a=S.ativo,on=!!(a&&a.dem===d.id),al=alertas(d),av=al[0],info=[d.status==='fazer'?'a fazer':'fazendo'];
+// até quando: data do prazo bem visível (vermelho = hoje ou atrasado, amarelo = em até 2 dias)
+function prazoPill(d){if(!d.prazo)return '<span class="tdir"><span class="pill sem">sem prazo</span></span>';var x=diasAte(d.prazo);
+  var t=x<0?'Atrasado '+(-x)+(x===-1?' dia':' dias'):x===0?'Até hoje':x===1?'Até amanhã':'Até '+DOW[toD(d.prazo).getDay()]+' '+fmtD(d.prazo);
+  return '<span class="tdir"><span class="pill prazo '+(x<=0?'red':x<=2?'amb':'')+'">'+t+'</span></span>';}
+function minhaRow(d,semCli){var a=S.ativo,on=!!(a&&a.dem===d.id),al=alertas(d).filter(function(x){return !x.p;}),av=al[0],info=[d.status==='fazer'?'a fazer':'fazendo'];
   var hj=somaMin(S.lanc.filter(function(l){return l.dem===d.id&&l.data===TODAY;}))+(on?trabSeg(a,Date.now())/60:0);
-  if(d.prazo&&!al.some(function(x){return x.p;}))info.push('prazo '+fmtD(d.prazo));if(hj>=1)info.push(hm(hj)+' hoje');
+  if(hj>=1)info.push(hm(hj)+' hoje');
   return '<div class="mrow'+(on?' on':'')+'" style="--c:'+corDe(d.status)+'"><button class="mplay" data-act="'+(on?'parar':'trabDem')+'" data-id="'+d.id+'" aria-label="'+(on?'Parar e salvar: ':'Iniciar cronômetro: ')+esc(d.titulo||'tarefa')+'">'+(on?STOPI:PLAYI)+'</button>'+
-    '<button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+(d.prio==='alta'?'<span class="urg">Urgente</span>':'')+'<span>'+esc(d.titulo||'Sem título')+'</span>'+cliChip(d.cliente)+'</span><span class="t2">'+info.join(' · ')+'</span>'+
-    (av?'<span class="aviso '+av.n+'">'+esc(av.t)+'</span>':'')+'</button>'+CHEV+'</div>';}
+    '<button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+(d.prio==='alta'?'<span class="urg">Urgente</span>':'')+'<span>'+esc(d.titulo||'Sem título')+'</span>'+(semCli?'':cliChip(d.cliente))+'</span><span class="t2">'+info.join(' · ')+'</span>'+
+    (av?'<span class="aviso '+av.n+'">'+esc(av.t)+'</span>':'')+'</button>'+prazoPill(d)+'</div>';}
 // Esperando: quem está com a tarefa (iniciais na cor do tipo), qual tarefa e quando cobrar
 var TIPO_NOME={colega:'colega',cliente:'cliente',junta:'Junta'};
 function esperaRow(d){var c=corQuem(d),cb=cobrarInfo(d),jt=d.status==='junta',al=alertas(d).filter(function(a){return !a.c;}),av=al[0];
@@ -822,8 +829,12 @@ function vTrabalho(){
     (ck.length>1?'<select class="in" data-rf aria-label="Filtrar por cliente"><option value="">Todos os clientes</option>'+ck.map(function(k){return '<option value="'+k+'"'+(f===k?' selected':'')+'>'+esc(k==='_'?'Sem cliente':cliNome(k))+'</option>';}).join('')+'</select>':'')+'</div>';
   if(aba==='minhas'){
     var a=S.ativo,ord={andamento:0,fazer:1};
-    minhas.sort(function(x,y){var ox=a&&a.dem===x.id?-1:ord[x.status],oy=a&&a.dem===y.id?-1:ord[y.status];return ox-oy;});
-    h+='<section class="lista2">'+(minhas.length?minhas.map(minhaRow).join(''):'<div class="empty" style="padding:18px 16px">Nenhuma tarefa com você. Escreva uma acima e aperte Enter.</div>')+'</section>';
+    // agrupadas por cliente; dentro de cada cliente, a que está rodando primeiro e depois pelo prazo mais próximo
+    var gm={};minhas.forEach(function(d){(gm[d.cliente||'_']=gm[d.cliente||'_']||[]).push(d);});
+    var ordT=function(x,y){var ox=a&&a.dem===x.id?-1:0,oy=a&&a.dem===y.id?-1:0;return (ox-oy)||((x.prazo||'9')<(y.prazo||'9')?-1:(x.prazo||'9')>(y.prazo||'9')?1:0)||(ord[x.status]-ord[y.status]);};
+    var gks=Object.keys(gm).map(function(k){gm[k].sort(ordT);return {k:k,l:gm[k],on:gm[k].some(function(d){return a&&a.dem===d.id;}),p:gm[k].map(function(d){return d.prazo;}).filter(Boolean).sort()[0]||'9'};})
+      .sort(function(x,y){return (y.on?1:0)-(x.on?1:0)||(x.p<y.p?-1:x.p>y.p?1:cliNome(x.k==='_'?'':x.k).localeCompare(cliNome(y.k==='_'?'':y.k),'pt-BR'));});
+    h+='<section class="lista2">'+(minhas.length?gks.map(function(g){return '<div class="csub"><span class="cchip big neutro">'+esc(g.k==='_'?'Sem cliente':cliNome(g.k))+'</span><span class="small">'+g.l.length+' tarefa'+(g.l.length>1?'s':'')+'</span></div>'+g.l.map(function(d){return minhaRow(d,true);}).join('');}).join(''):'<div class="empty" style="padding:18px 16px">Nenhuma tarefa com você. Escreva uma acima e aperte Enter.</div>')+'</section>';
     var l=doDia(TODAY),tot=somaMin(l),meta=ehUtil(TODAY)?(+S.cfg.metaDia||0)*60:0,pend=S.lanc.filter(function(x){return !x.esp;}).length;
     h+='<section class="card"><div class="head"><h2>Hoje: '+hm(tot)+(meta?' <span class="small">de '+hm(meta)+'</span>':'')+'</h2>'+(l.length?'<button class="btn sm ghost" data-act="verHoje" aria-expanded="'+(!!ui.verHoje)+'">'+(ui.verHoje?'Esconder':'Ver')+' lançamentos ('+l.length+')</button>':'')+'</div>'+(meta?metaBar(tot,meta):'')+
       (ui.verHoje&&l.length?'<ul class="list">'+l.map(function(x){return lancLi(x);}).join('')+'</ul>':'')+
