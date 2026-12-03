@@ -210,8 +210,38 @@ dialog.wide{width:min(620px,calc(100% - 20px));max-height:calc(100dvh - 30px)}
 .aviso.amb{color:var(--st2)}
 .urg{color:var(--red);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
 .chev{color:var(--muted);flex-shrink:0}
+/* janela da tarefa */
+.dhead2{display:flex;align-items:flex-start;gap:10px}
+.dhead2 .dt{flex:1;min-width:0}
+.dtit{width:100%;border:0;background:transparent;font-size:20px;font-weight:700;padding:2px 0;letter-spacing:-.01em;border-radius:6px}
+.dtit:focus{outline:2px solid var(--acc);outline-offset:2px}
+.dsub{font-size:13px;color:var(--muted);margin-top:2px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pl2{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted);font-weight:500}
+.pl2 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pl2[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--text);font-weight:700}
+.wline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));background:color-mix(in srgb,var(--c) 6%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px}
+.wtx{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wbt{display:flex;gap:6px;flex-wrap:wrap}
+.dacts{display:flex;gap:8px}
+.dacts .btn{flex:1;display:inline-flex;gap:6px}
+.dtabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-top:2px}
+.dtabs button{border:0;background:transparent;padding:10px 0;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.dtabs button[aria-selected="true"]{color:var(--text);font-weight:700;border-bottom-color:var(--text)}
+.feed{display:flex;flex-direction:column}
+.ev{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--soft);font-size:14px;line-height:1.45}
+.ev:last-child{border-bottom:0}
+.evd{font-size:12px;color:var(--muted);padding-top:2px}
+.ev.sy .evt{color:var(--muted);font-size:13px}
+.ev .cdot{margin-right:6px}
+.evx{width:26px!important;height:26px!important}
+.rdot{width:10px;height:10px;border-radius:50%;background:#16A34A;flex-shrink:0;box-shadow:0 0 0 0 rgba(22,163,74,.5);animation:rpulso 1.8s infinite}
+.rdot.p{background:var(--muted);animation:none}
+@keyframes rpulso{70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+@media (prefers-reduced-motion:reduce){.rdot{animation:none}}
+.runbar .rdot{background:#fff}
 /* tela Trabalho */
-.tbar{position:sticky;top:8px;z-index:15;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:10px 14px;margin-bottom:14px;box-shadow:0 8px 24px rgba(17,24,39,.10)}
+.tbar{position:sticky;top:8px;z-index:15;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:14px;box-shadow:0 4px 14px rgba(17,24,39,.08)}
 html.central .tbar{top:66px}
 .tbar.idle{border:1px dashed var(--line);box-shadow:none;position:static}
 .tbar.pausa{border-color:var(--muted)}
@@ -219,7 +249,7 @@ html.central .tbar{top:66px}
 .tb-txt{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .tb-txt b{font-size:15px}
 .tb-txt span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tb-clock{font-size:28px!important;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--acc);line-height:1.1}
+.tb-clock{font-size:28px!important;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.1}
 .tbar.pausa .tb-clock{color:var(--muted)}
 .tb-ativ{height:34px!important;font-size:13px!important;margin-top:4px;max-width:340px}
 .tb-bt{display:flex;gap:8px;flex-wrap:wrap}
@@ -278,7 +308,7 @@ html.central .tbar{top:66px}
 .cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .corop{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;cursor:pointer}
 .corop input{width:38px;height:38px;border:0;padding:0;background:none;cursor:pointer;flex-shrink:0}
-.hq{display:flex;flex-direction:column;gap:10px;background:var(--soft);border-radius:16px;padding:12px;margin-bottom:6px}
+.hq{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:12px}
 .hq .fields{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
 .secao{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
 .opts{display:grid;grid-template-columns:1fr;gap:6px}
@@ -542,7 +572,7 @@ function porCliente(l){return agrupa(l,function(x){return x.cliente||'_';},funct
 
 /* ---------- pedaços ---------- */
 function hdr(t,l,r){return '<div class="hdr"><div>'+(l||'')+'</div><h1>'+esc(t)+'</h1><div class="r">'+(r||'')+'</div></div>';}
-function runBar(){if(!S.ativo||R.v==='hoje')return '';var a=S.ativo;return '<a class="runbar" href="#hoje"'+(a.pausa?' style="background:var(--muted)"':'')+'><span style="font-size:18px">'+(a.pausa?'☕':'🌱')+'</span><b data-run>'+hms(trabSeg(a,Date.now()))+'</b><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(lancTitulo(a))+'</span><span class="btn sm" style="background:#fff;color:#111;border:0">Abrir</span></a>';}
+function runBar(){if(!S.ativo||R.v==='hoje')return '';var a=S.ativo;return '<a class="runbar" href="#hoje"'+(a.pausa?' style="background:var(--muted)"':'')+'><span class="rdot'+(a.pausa?' p':'')+'" aria-hidden="true"></span><b data-run>'+hms(trabSeg(a,Date.now()))+'</b><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(lancTitulo(a))+'</span><span class="btn sm" style="background:#fff;color:#111;border:0">Abrir</span></a>';}
 // as listas de cliente e de projeto têm "+ Novo…" no fim: cria na hora, sem ir para Cadastros
 function cliOptions(sel,vazio){return '<option value="">'+(vazio||'Interno / sem cliente')+'</option>'+S.clientes.slice().sort(function(a,b){return a.nome.localeCompare(b.nome,'pt-BR');}).map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+esc(c.nome)+'</option>';}).join('')+'<option value="__novo">+ Novo cliente…</option>';}
 function projOptions(cid,sel){var l=S.projetos.filter(function(p){return (p.cliente||'')===(cid||'');});return '<option value="">'+(l.length?'Sem projeto':'Nenhum projeto deste cliente')+'</option>'+l.map(function(p){return '<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc((p.codigo?p.codigo+' · ':'')+p.nome)+'</option>';}).join('')+'<option value="__novop">+ Novo projeto…</option>';}
@@ -675,7 +705,7 @@ function timerBar(){var a=S.ativo;
   if(!a)return '<section class="tbar idle"><div class="tb-txt"><b>Nenhum cronômetro ligado</b><span>Toque no ▶ de uma tarefa para começar.</span></div>'+
     '<div class="tb-bt"><button class="btn sm" data-act="novoLanc">Lançar horas</button><button class="btn sm" data-act="iniciar">'+PLAY+' Sem tarefa</button></div></section>';
   var now=Date.now(),p=a.pausa,d=a.dem&&demById(a.dem),tit=d?(d.titulo||'Sem título'):(a.desc||'Sem tarefa'),seq=Math.floor(seqSeg(a,now)/60);
-  return '<section class="tbar'+(p?' pausa':'')+'" aria-label="Cronômetro"><div class="tb-planta"'+(p?'':' data-planta="m"')+'>'+planta(p?0:seq,p?'pausa':'cresce',46)+'</div>'+
+  return '<section class="tbar'+(p?' pausa':'')+'" aria-label="Cronômetro"><span class="rdot'+(p?' p':'')+'" aria-hidden="true"></span>'+
     '<div class="tb-txt"><b class="tb-clock" data-run>'+hms(trabSeg(a,now))+'</b><span>'+(p?'Em pausa · ':'')+esc(tit)+(a.cliente?' · '+esc(cliNome(a.cliente)):'')+'</span>'+
     '<select class="tb-ativ" data-at="ativ" aria-label="Atividade do Espaider">'+ativOptions(a.ativ)+'</select></div>'+
     '<div class="tb-bt">'+(p?'<button class="btn sm" data-act="retomar">'+PLAY+' Voltar</button>':'<button class="btn sm" data-act="pausar" data-min="0">'+PAUSEI+' Pausar</button>')+
@@ -737,14 +767,40 @@ function vTrabalho(){
   return h;}
 /* janela da demanda */
 var dlgD=document.getElementById('dlgD'),dlgDB=document.getElementById('dlgDB'),demAberta=null;
-function abrirDem(id,foco){demAberta=id;renderDem();if(!dlgD.open)dlgD.showModal();if(foco)refocus('demTit');else dlgD.scrollTop=0;}
+function abrirDem(id,foco){if(demAberta!==id){ui.demAba='andamento';ui.hqOpen=false;}demAberta=id;renderDem();if(!dlgD.open)dlgD.showModal();if(foco)refocus('demTit');else dlgD.scrollTop=0;}
 function renderDem(){var d=demById(demAberta);if(!d){if(dlgD.open)dlgD.close();return;}
   var s=stI(d.status),m=demMin(d.id),ls=S.lanc.filter(function(l){return l.dem===d.id;}).sort(function(a,b){return a.data<b.data?1:-1;}),esp=espera(d),col=d.status==='colega',jt=d.status==='junta';
-  var h='<div class="dhead"><input id="demTit" data-df="titulo" value="'+esc(d.titulo||'')+'" placeholder="O que é a tarefa? Ex.: parecer sobre contrato de distribuição" aria-label="Título da tarefa"><button class="ib" data-act="fecharDem" aria-label="Fechar" style="font-size:22px">×</button></div>';
-  // 1) onde a tarefa está agora
-  h+='<div><div class="secao" id="tOnde">Onde está agora</div><div class="opts" role="group" aria-labelledby="tOnde">'+STS.map(function(x){return '<button class="opt" style="--c:'+corDe(x[0])+'" data-act="stDem" data-k="'+x[0]+'" aria-pressed="'+(x[0]===d.status)+'"><i aria-hidden="true"></i><span><b>'+x[1]+'</b><span>'+x[3]+'</span></span></button>';}).join('')+'</div></div>';
-  // 2) detalhes de quem está com ela e quando cobrar
-  if(esp){var fol=[[1,'Amanhã'],[3,'Em 3 dias'],[7,'Em 1 semana']];
+  var aba=ui.demAba||'andamento',at=S.ativo,on=!!(at&&at.dem===d.id),sub=[cliNome(d.cliente)];if(d.projeto)sub.push(projNome(d.projeto));if(d.prazo&&d.status!=='concluido')sub.push('prazo '+fmtD(d.prazo));
+  // cabeçalho: título (editável) e uma linha com cliente, projeto e prazo
+  var h='<div class="dhead2"><div class="dt"><input id="demTit" class="dtit" data-df="titulo" value="'+esc(d.titulo||'')+'" placeholder="Nome da tarefa" aria-label="Título da tarefa"><div class="dsub">'+esc(sub.join(' · '))+'</div></div><button class="ib" data-act="fecharDem" aria-label="Fechar" style="font-size:22px">×</button></div>';
+  // situação: uma linha de pílulas
+  h+='<div class="pills" role="group" aria-label="Situação da tarefa">'+STS.map(function(x){return '<button class="pl2" style="--c:'+corDe(x[0])+'" data-act="stDem" data-k="'+x[0]+'" aria-pressed="'+(x[0]===d.status)+'" title="'+esc(x[3])+'"><i aria-hidden="true"></i>'+(x[0]==='junta'?'Na Junta':x[1])+'</button>';}).join('')+'</div>';
+  // esperando alguém: com quem, quando cobrar e os dois botões do dia a dia
+  if(esp){var cb=cobrarInfo(d);
+    h+='<div class="wline" style="--c:'+s.cor+'"><div class="wtx"><b>'+esc(ondeTxt(d))+'</b>'+(d.desde?' <span class="small">'+haTxt(d.desde)+'</span>':'')+(cb?' <span class="pill '+cb.n+'">'+esc(cb.t)+'</span>':'')+(jt&&d.exig?' <span class="pill red">exigência</span>':'')+'</div>'+
+      '<div class="wbt"><button class="btn sm" data-act="cobreiDem">'+(jt?'Verifiquei hoje':'Cobrei hoje')+'</button>'+(jt?'<button class="btn sm" data-act="stDem" data-k="concluido" data-nota="Registrado na Junta">Registrado</button>':'<button class="btn sm" data-act="retornoDem">Voltou para mim</button>')+'</div></div>';}
+  // ações principais
+  h+='<div class="dacts">'+(d.status==='concluido'?'':on?'<button class="btn stop" data-act="parar">'+STOPI+' Parar e salvar</button>':'<button class="btn primary" data-act="trabDem" data-id="'+d.id+'">'+PLAY+' Iniciar cronômetro</button>')+
+    '<button class="btn" data-act="hqToggle" aria-expanded="'+(!!ui.hqOpen)+'">+ Lançar horas</button></div>';
+  // lançar horas sem cronômetro: só aparece quando pedido
+  var ultAtiv=(ls.find(function(x){return x.ativ;})||{}).ativ||ui.f.ativ||'';
+  if(ui.hqOpen)h+='<div class="hq"><div class="fields"><label class="field">Data<input type="date" id="hqData" value="'+TODAY+'"></label>'+
+      '<label class="field">Tempo<input type="text" id="hqDur" placeholder="1:30" inputmode="text" autocomplete="off"><span class="hint">1:30, 1,5 ou 90m</span></label>'+
+      '<label class="field">Atividade<select id="hqAtiv">'+ativOptions(ultAtiv)+'</select></label></div>'+
+      '<div class="chips" role="group" aria-label="Tempo rápido">'+[[15,'15 min'],[30,'30 min'],[60,'1h'],[90,'1h30'],[120,'2h']].map(function(x){return '<button class="chip" style="padding:5px 11px;font-size:13px" data-act="hqMin" data-min="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
+      '<label class="field">Descrição<input type="text" id="hqDesc" list="dlDesc" value="'+esc(d.titulo||'')+'"></label>'+
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="hqFat" checked> Faturável</label><span style="margin-left:auto;display:flex;gap:8px"><button class="btn ghost" data-act="hqToggle">Cancelar</button><button class="btn primary" data-act="hqAdd">Lançar</button></span></div></div>';
+  // abas: Andamento (abre primeiro), Horas e Detalhes
+  h+='<div class="dtabs" role="tablist">'+[['andamento','Andamento'],['horas','Horas'+(m?' · '+hm(m):'')],['detalhes','Detalhes']].map(function(x){return '<button role="tab" data-act="demAba" data-k="'+x[0]+'" aria-selected="'+(aba===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(aba==='andamento'){var hist=(d.hist||[]).map(function(x,i){x._i=i;return x;}).slice().reverse(),qd=function(dt){var n=-diasAte(dt);return n===0?'hoje':n===1?'ontem':fmtD(dt);};
+    h+='<div class="addnote"><input class="in" id="demNota" placeholder="Escreva uma atualização e aperte Enter" aria-label="Nova atualização" autocomplete="off"><button class="btn" data-act="notaDem">Anotar</button></div>'+
+      (hist.length?'<div class="feed">'+hist.map(function(x){return '<div class="ev'+(x.k==='st'?' sy':'')+'"><span class="evd">'+qd(x.d)+'</span><div class="evt">'+(x.k==='st'?'<i class="cdot" style="background:'+stI(x.s).cor+'"></i>':'')+esc(x.t)+'</div>'+(x.k==='nota'?'<button class="ib evx" data-act="delNota" data-i="'+x._i+'" aria-label="Apagar atualização">×</button>':'')+'</div>';}).join('')+'</div>':'<div class="empty">Sem atualizações ainda. Anote cada passo: o que enviou, o que pediram, o que falta.</div>');}
+  else if(aba==='horas')h+=(ls.length?'<ul class="list">'+ls.slice(0,30).map(function(x){return lancLi(x,{data:true,soEditar:true});}).join('')+'</ul>':'<div class="empty">Nenhuma hora lançada nesta tarefa. Use o cronômetro ou "Lançar horas".</div>');
+  else{h+='<div class="fields"><label class="field">Cliente<select data-df="cliente">'+cliOptions(d.cliente)+'</select></label><label class="field">Projeto / caso<select data-df="projeto">'+projOptions(d.cliente,d.projeto)+'</select></label>'+
+      '<label class="field">Prazo<input type="date" data-df="prazo" value="'+esc(d.prazo||'')+'"></label>'+
+      '<label class="field">Prioridade<select data-df="prio">'+PRIO.map(function(p){return '<option value="'+p[0]+'"'+((d.prio||'normal')===p[0]?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></label>'+
+      (esp||d.status==='concluido'?'':'<label class="field">Lembrar de olhar em<input type="date" data-df="follow" value="'+esc(d.follow||'')+'"></label>')+'</div>';
+    if(esp){var fol=[[1,'Amanhã'],[3,'Em 3 dias'],[7,'Em 1 semana']];
     h+='<div class="wbox" style="--c:'+s.cor+'">'+
       (jt?'<div class="fields"><label class="field">Junta<input type="text" id="demJunta" data-df="junta" list="dlJuntas" value="'+esc(d.junta||'')+'" placeholder="Ex.: JUCISRS"></label><label class="field">Nº do protocolo<input type="text" data-df="prot" value="'+esc(d.prot||'')+'" placeholder="Ex.: 25/123456-7" inputmode="text"></label></div>'+
           '<label class="chk"><input type="checkbox" data-df="exig"'+(d.exig?' checked':'')+'> A Junta fez exigência (precisa de providência)</label>'
@@ -752,11 +808,12 @@ function renderDem(){var d=demById(demAberta);if(!d){if(dlgD.open)dlgD.close();r
       '<div class="small">'+(jt?'Protocolado':col?'Passou para o colega':'Enviado ao cliente')+' em '+fmtD(d.desde||TODAY)+(d.desde&&diasAte(d.desde)<0?' ('+haTxt(d.desde)+')':'')+'.</div>'+
       '<div class="fields" style="align-items:end"><label class="field">'+(jt?'Verificar andamento em':'Cobrar em')+'<input type="date" data-df="follow" value="'+esc(d.follow||'')+'"></label>'+
         '<div class="chips">'+fol.map(function(n){var v=addDays(TODAY,n[0]);return '<button class="chip" style="padding:6px 12px;font-size:13px" data-act="followDem" data-n="'+n[0]+'" aria-pressed="'+(d.follow===v)+'">'+n[1]+'</button>';}).join('')+'</div></div>'+
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="cobreiDem">'+(jt?'Verifiquei hoje':'Cobrei hoje')+'</button>'+
-        (jt?'<button class="btn primary" data-act="stDem" data-k="concluido" data-nota="Registrado na Junta">Registrado</button>':'<button class="btn primary" data-act="retornoDem">Voltou para mim</button>')+'</div></div>';}
-  else if(d.status!=='concluido')h+='<div><button class="btn primary" data-act="trabDem" data-id="'+d.id+'">'+PLAY+' Começar cronômetro nesta tarefa</button></div>';
-  // 3) horas: lançar sem cronômetro (data, tempo, atividade do Espaider, descrição) e ver/editar o que já foi lançado
-  var ultAtiv=(ls.find(function(x){return x.ativ;})||{}).ativ||ui.f.ativ||'';
+      '</div>';}
+    h+='<div style="margin-top:6px"><button class="btn ghost" data-act="delDem" style="color:var(--warn)">Excluir tarefa</button></div>';}
+  dlgDB.innerHTML=h;}
+/* versão anterior da janela, guardada só como referência (não é chamada) */
+function renderDemAntigo(){return;var d,s,m,ls=[],esp,h='';
+  var ultAtiv='';
   h+='<div><div class="secao">Horas nesta tarefa: <span style="color:var(--text)">'+hm(m)+'</span>'+(ls.length?' em '+ls.length+' lançamento'+(ls.length===1?'':'s'):'')+'</div>'+
     '<div class="hq"><div class="fields"><label class="field">Data<input type="date" id="hqData" value="'+TODAY+'"></label>'+
       '<label class="field">Tempo<input type="text" id="hqDur" placeholder="1:30" inputmode="text" autocomplete="off"><span class="hint">1:30, 1,5 ou 90m</span></label>'+
@@ -797,7 +854,7 @@ function hqAdd(){var d=demById(demAberta);if(!d)return;var g=function(id){return
   if(!ativ&&!confirm('Sem atividade. No Espaider a atividade é obrigatória. Lançar assim mesmo?'))return;
   S.lanc.push({id:uid(),data:data,ini:'',fim:'',min:Math.round(min),cliente:d.cliente||'',projeto:d.projeto||'',ativ:ativ,desc:desc,fat:g('hqFat').checked,dem:d.id});
   if(d.status==='fazer')setSt(d,'andamento','Comecei a trabalhar');
-  if(ativ)ui.f.ativ=ativ;save();renderDem();render();refocus('hqDur');}
+  if(ativ)ui.f.ativ=ativ;ui.hqOpen=false;ui.demAba='horas';save();renderDem();render();}
 dlgD.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.target.id==='hqDur'||e.target.id==='hqDesc')){e.preventDefault();hqAdd();}});
 function addNota(){var d=demById(demAberta),el=document.getElementById('demNota');if(!d||!el)return;var t=el.value.trim();if(!t)return;d.hist=d.hist||[];d.hist.push({d:TODAY,k:'nota',t:t});save();renderDem();render();refocus('demNota');}
 // ▶ numa tarefa: se já tem cronômetro ligado em outra, salva ele e troca
@@ -869,7 +926,7 @@ function vRelatorios(){
   }else h+='<div class="empty">Nenhum lançamento neste período.</div>';
   h+='</section>';
   var fo=focoDe(p.ini,p.fim);
-  if(fo.js.length)h+='<section class="card"><div class="head"><h2>Foco 🌳</h2><span class="small">'+esc(p.nome)+'</span></div><div class="stats"><div class="stat"><div class="l">Árvores plantadas</div><div class="v">'+fo.arv.length+'</div></div><div class="stat"><div class="l">Maior sequência sem pausa</div><div class="v">'+hm(fo.maior)+'</div></div><div class="stat"><div class="l">Pausas</div><div class="v">'+fo.pausas+'</div></div><div class="stat"><div class="l">Plantas murchas</div><div class="v">'+fo.mur+'</div></div></div>'+
+  if(false&&fo.js.length)h+='<section class="card"><div class="head"><h2>Foco 🌳</h2><span class="small">'+esc(p.nome)+'</span></div><div class="stats"><div class="stat"><div class="l">Árvores plantadas</div><div class="v">'+fo.arv.length+'</div></div><div class="stat"><div class="l">Maior sequência sem pausa</div><div class="v">'+hm(fo.maior)+'</div></div><div class="stat"><div class="l">Pausas</div><div class="v">'+fo.pausas+'</div></div><div class="stat"><div class="l">Plantas murchas</div><div class="v">'+fo.mur+'</div></div></div>'+
     (fo.arv.length?'<div class="garden">'+fo.arv.slice(-40).map(function(j){return '<span title="'+fmtD(j.data)+': '+j.min+' min">'+planta(j.min,'cresce',36)+'</span>';}).join('')+'</div>':'')+'</section>';
   var pend=l.filter(function(x){return !x.esp;});
   if(l.length)h+='<section class="card"><div class="head"><h2>Espaider</h2><span class="small">'+(pend.length?'<b class="" style="color:var(--warn)">'+pend.length+' pendente'+(pend.length>1?'s':'')+'</b> · '+hm(somaMin(pend)):'tudo lançado ✓')+'</span></div>'+
@@ -904,8 +961,6 @@ function contaHtml(){
 function vPerfil(){var c=S.cfg;
   return hdr('Perfil','','')+runBar()+contaHtml()+
     '<section class="card"><h2>Preferências</h2><div class="fields"><label class="field">Meta de horas por dia<input class="num" inputmode="decimal" data-cfg="metaDia" value="'+NF1.format(c.metaDia||0)+'"></label>'+
-    '<label class="field">Vira árvore após (min sem pausa)<input class="num" inputmode="numeric" data-cfg="arvoreMin" value="'+(c.arvoreMin||25)+'"><span class="hint">Padrão: 25 min</span></label>'+
-    '<label class="field">Tolerância da pausa (min)<input class="num" inputmode="numeric" data-cfg="tol" value="'+(c.tol||5)+'"><span class="hint">Depois disso, a planta murcha</span></label>'+
     '<label class="field">Arredondar o cronômetro<select data-cfg="arred">'+[[0,'Não arredondar'],[5,'Para cima, a cada 5 min'],[6,'Para cima, a cada 6 min (0,1 h)'],[15,'Para cima, a cada 15 min']].map(function(x){return '<option value="'+x[0]+'"'+(+c.arred===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label></div>'+
     '<div><div class="small" style="margin-bottom:6px">Dias úteis (contam para a meta da semana)</div><div class="chips">'+[1,2,3,4,5,6,0].map(function(d){return '<button class="chip" data-act="dia" data-d="'+d+'" aria-pressed="'+(c.dias.indexOf(d)>-1)+'">'+DOW[d]+'</button>';}).join('')+'</div></div></section>'+
     '<section class="card"><h2>Aparência</h2><div class="seg"><button data-theme-set="light">Claro</button><button data-theme-set="dark">Escuro</button><button data-theme-set="auto">Automático</button></div></section>';}
@@ -969,7 +1024,7 @@ setInterval(function(){
   var pp=document.querySelectorAll('[data-pausa]');
   if(a.pausa){var dec=(now-a.pausa.ini)/1000,plano=(a.pausa.plano||0)*60,falta=plano-dec;
     pp.forEach(function(el){el.textContent=plano?(falta>=0?'faltam '+hms(falta).slice(3):'passou '+hms(-falta).slice(3)):hms(dec).slice(3);});
-    document.title=(plano&&falta<0?'⏰ Volte ao trabalho · ':'☕ Pausa · ')+TITULO;
+    document.title=(plano&&falta<0?'Volte ao trabalho · ':'Pausa · ')+TITULO;
     if(plano&&falta<=0&&ui.avisado!==a.pausa.ini){ui.avisado=a.pausa.ini;avisarFimPausa();render();}
     if(plano&&-falta>(+S.cfg.tol||5)*60&&!a.pausa.murchou){a.pausa.murchou=true;save();render();}
   }else document.title='⏱ '+hms(trabSeg(a,now))+' · '+TITULO;
@@ -1084,7 +1139,7 @@ document.addEventListener('click',function(e){
   if(!S)return;var a=t.dataset.act;
   switch(a){
   case 'iniciar':iniciar(ui.f);return;
-  case 'parar':parar();return;
+  case 'parar':parar();if(dlgD.open)renderDem();return;
   case 'pausar':pausar(+t.dataset.min||0);return;
   case 'retomar':retomar();return;
   case 'descartarTimer':if(confirm('Descartar o cronômetro sem salvar?')){S.ativo=null;commit();}return;
@@ -1110,6 +1165,8 @@ document.addEventListener('click',function(e){
   case 'qaAdd':qaAdd();return;
   case 'cores':ui.cores=!ui.cores;render();return;
   case 'tipo':ui.tipo=t.dataset.k;render();return;
+  case 'hqToggle':ui.hqOpen=!ui.hqOpen;renderDem();if(ui.hqOpen)refocus('hqDur');return;
+  case 'demAba':ui.demAba=t.dataset.k;renderDem();return;
   case 'verHoje':ui.verHoje=!ui.verHoje;render();return;
   case 'coresPadrao':S.cfg.cores={};commit();return;
   case 'hqMin':var hd=document.getElementById('hqDur');if(hd){hd.value=hhmm(+t.dataset.min);hd.focus();}return;
