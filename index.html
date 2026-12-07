@@ -40,7 +40,7 @@ a{color:var(--accText)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:14px;font-weight:600;padding:9px 14px;color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;min-height:42px}
 .btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn.stop{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.stop{background:var(--text);border-color:var(--text);color:var(--bg)}
 .btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
 .btn.ghost{border-color:transparent;background:transparent}
 .big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -302,6 +302,16 @@ button.cktx{cursor:pointer}
 html.central .tbar{top:66px}
 .tbar.idle{border:1px dashed var(--line);box-shadow:none;position:static}
 .tbar.pausa{border-color:var(--muted)}
+/* cronômetro rodando: barra escura, ponto verde, botões só com contorno */
+.tbar:not(.idle){background:var(--text);border-color:var(--text);color:var(--bg)}
+.tbar:not(.idle) .tb-clock{color:var(--bg)!important}
+.tbar:not(.idle) .tb-txt span{color:color-mix(in srgb,var(--bg) 72%,transparent)}
+.tbar:not(.idle) .tb-ativ{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.tbar:not(.idle) .tb-ativ option{color:#111}
+.tbar:not(.idle) .tb-bt .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 45%,transparent)}
+.tbar:not(.idle) .tb-bt .btn:hover{background:color-mix(in srgb,var(--bg) 12%,transparent)}
+.tbar:not(.idle) .rdot{background:#5DCAA5}
+.tbar.pausa:not(.idle) .rdot{background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .tb-planta{width:46px;flex-shrink:0;display:flex;justify-content:center}
 .tb-txt{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:2px}
 .tb-txt b{font-size:15px}
@@ -318,10 +328,23 @@ html.central .tbar{top:66px}
 .lista2{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:0 14px;margin-bottom:14px}
 .mrow,.erow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--soft)}
 .lista2>:last-child{border-bottom:0}
-.mrow.on{background:color-mix(in srgb,var(--acc) 7%,transparent);margin:0 -14px;padding:12px 14px}
+.mrow.on{background:color-mix(in srgb,var(--acc) 9%,transparent);margin:0 -16px;padding:12px 16px}
+/* Minhas: um cartão por cliente */
+.cgrp{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);padding:0 16px;margin-bottom:14px;overflow:hidden}
+.cgrp>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:14px 0 6px}
+.cgrp>header b{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.cgrp>header span{font-size:12px;color:var(--muted);font-weight:600}
+.cgrp .mrow{border-top:1px solid var(--soft);border-bottom:0}
+.mplay.cheio{background:var(--c);color:#fff}
+.mplay.vazio{background:transparent;border:2px solid var(--line);color:var(--muted)}
+.mplay.vazio:hover{border-color:var(--c);color:var(--c);background:transparent}
+.mplay.stop{background:var(--text)!important;color:var(--bg)!important}
+.stx{font-weight:700;color:var(--muted)}
+.stx.faz{color:color-mix(in srgb,var(--c) 70%,var(--text))}
+.stx.on{color:var(--accText)}
+.stx.on span{font-variant-numeric:tabular-nums}
 .mplay{width:46px;height:46px;border-radius:50%;border:0;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
 .mplay:hover{background:color-mix(in srgb,var(--c) 25%,transparent)}
-.mrow.on .mplay{background:var(--warn);color:#fff}
 .mplay.feito{font-weight:800;cursor:default}
 .erow .ini{width:42px;height:42px;font-size:14px}
 .tipo{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-left:4px}
@@ -804,10 +827,13 @@ function cliChip(id){if(!id||!cli(id))return '';return '<span class="cchip neutr
 function prazoPill(d){if(!d.prazo)return '<span class="tdir"><span class="pill sem">sem prazo</span></span>';var x=diasAte(d.prazo);
   var t=x<0?'Atrasado '+(-x)+(x===-1?' dia':' dias'):x===0?'Até hoje':x===1?'Até amanhã':'Até '+DOW[toD(d.prazo).getDay()]+' '+fmtD(d.prazo);
   return '<span class="tdir"><span class="pill prazo '+(x<=0?'red':x<=2?'amb':'')+'">'+t+'</span></span>';}
-function minhaRow(d,semCli){var a=S.ativo,on=!!(a&&a.dem===d.id),al=alertas(d).filter(function(x){return !x.p;}),av=al[0],info=[d.status==='fazer'?'a fazer':'fazendo'];
-  var hj=somaMin(S.lanc.filter(function(l){return l.dem===d.id&&l.data===TODAY;}))+(on?trabSeg(a,Date.now())/60:0);
-  if(hj>=1)info.push(hm(hj)+' hoje');
-  return '<div class="mrow'+(on?' on':'')+'" style="--c:'+corDe(d.status)+'"><button class="mplay" data-act="'+(on?'parar':'trabDem')+'" data-id="'+d.id+'" aria-label="'+(on?'Parar e salvar: ':'Iniciar cronômetro: ')+esc(d.titulo||'tarefa')+'">'+(on?STOPI:PLAYI)+'</button>'+
+// rodando = linha destacada, ■ escuro e o tempo correndo; fazendo = ▶ cheio; a fazer = ▶ só com contorno
+function minhaRow(d,semCli){var a=S.ativo,on=!!(a&&a.dem===d.id),al=alertas(d).filter(function(x){return !x.p;}),av=al[0],now=Date.now();
+  var hj=somaMin(S.lanc.filter(function(l){return l.dem===d.id&&l.data===TODAY;}))+(on?trabSeg(a,now)/60:0),tot=demMin(d.id);
+  var info=[on?'<span class="stx on">'+(a.pausa?'Em pausa':'Rodando')+' · <span data-run>'+hms(trabSeg(a,now))+'</span></span>':'<span class="stx'+(d.status==='andamento'?' faz':'')+'">'+(d.status==='fazer'?'A fazer':'Fazendo')+'</span>'];
+  if(hj>=1)info.push(hm(hj)+' hoje');else if(tot>=1)info.push(hm(tot)+' no total');
+  var tipoBt=on?' stop':d.status==='andamento'?' cheio':' vazio';
+  return '<div class="mrow'+(on?' on':'')+'" style="--c:'+corDe(d.status)+'"><button class="mplay'+tipoBt+'" data-act="'+(on?'parar':'trabDem')+'" data-id="'+d.id+'" aria-label="'+(on?'Parar e salvar: ':'Iniciar cronômetro: ')+esc(d.titulo||'tarefa')+'">'+(on?STOPI:PLAYI)+'</button>'+
     '<button class="tmain" data-act="abrirDem" data-id="'+d.id+'"><span class="t1">'+(d.prio==='alta'?'<span class="urg">Urgente</span>':'')+'<span>'+esc(d.titulo||'Sem título')+'</span>'+(semCli?'':cliChip(d.cliente))+'</span><span class="t2">'+info.join(' · ')+'</span>'+
     (av?'<span class="aviso '+av.n+'">'+esc(av.t)+'</span>':'')+'</button>'+prazoPill(d)+'</div>';}
 // Esperando: quem está com a tarefa (iniciais na cor do tipo), qual tarefa e quando cobrar
@@ -836,7 +862,9 @@ function vTrabalho(){
     var ordT=function(x,y){var ox=a&&a.dem===x.id?-1:0,oy=a&&a.dem===y.id?-1:0;return (ox-oy)||((x.prazo||'9')<(y.prazo||'9')?-1:(x.prazo||'9')>(y.prazo||'9')?1:0)||(ord[x.status]-ord[y.status]);};
     var gks=Object.keys(gm).map(function(k){gm[k].sort(ordT);return {k:k,l:gm[k],on:gm[k].some(function(d){return a&&a.dem===d.id;}),p:gm[k].map(function(d){return d.prazo;}).filter(Boolean).sort()[0]||'9'};})
       .sort(function(x,y){return (y.on?1:0)-(x.on?1:0)||(x.p<y.p?-1:x.p>y.p?1:cliNome(x.k==='_'?'':x.k).localeCompare(cliNome(y.k==='_'?'':y.k),'pt-BR'));});
-    h+='<section class="lista2">'+(minhas.length?gks.map(function(g){return '<div class="csub"><span class="cchip big neutro">'+esc(g.k==='_'?'Sem cliente':cliNome(g.k))+'</span><span class="small">'+g.l.length+' tarefa'+(g.l.length>1?'s':'')+'</span></div>'+g.l.map(function(d){return minhaRow(d,true);}).join('');}).join(''):'<div class="empty" style="padding:18px 16px">Nenhuma tarefa com você. Escreva uma acima e aperte Enter.</div>')+'</section>';
+    // um cartão por cliente, com o nome em destaque
+    h+=minhas.length?gks.map(function(g){return '<section class="cgrp"><header><b>'+esc(g.k==='_'?'Sem cliente':cliNome(g.k))+'</b><span>'+g.l.length+' tarefa'+(g.l.length>1?'s':'')+'</span></header>'+g.l.map(function(d){return minhaRow(d,true);}).join('')+'</section>';}).join('')
+      :'<section class="lista2"><div class="empty" style="padding:18px 16px">Nenhuma tarefa com você. Escreva uma acima e aperte Enter.</div></section>';
     var l=doDia(TODAY),tot=somaMin(l),meta=ehUtil(TODAY)?(+S.cfg.metaDia||0)*60:0,pend=S.lanc.filter(function(x){return !x.esp;}).length;
     h+='<section class="card"><div class="head"><h2>Hoje: '+hm(tot)+(meta?' <span class="small">de '+hm(meta)+'</span>':'')+'</h2>'+(l.length?'<button class="btn sm ghost" data-act="verHoje" aria-expanded="'+(!!ui.verHoje)+'">'+(ui.verHoje?'Esconder':'Ver')+' lançamentos ('+l.length+')</button>':'')+'</div>'+(meta?metaBar(tot,meta):'')+
       (ui.verHoje&&l.length?'<ul class="list">'+l.map(function(x){return lancLi(x);}).join('')+'</ul>':'')+
