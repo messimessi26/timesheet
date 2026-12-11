@@ -232,6 +232,16 @@ dialog.wide{width:min(620px,calc(100% - 20px));max-height:calc(100dvh - 30px)}
 .swb{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px rgba(0,0,0,.12);padding:0;cursor:pointer}
 .swb.on{box-shadow:0 0 0 3px var(--text)}
 .swb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* clientes */
+.cligrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-bottom:14px}
+.clicard{display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-decoration:none;color:var(--text);box-shadow:var(--shadow)}
+.clicard:hover{border-color:var(--text)}
+.clicard>b{font-size:18px;font-weight:800;letter-spacing:-.01em}
+html.central .clicard>b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:24px}
+.clinums{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.clinums em{font-style:normal;font-weight:800;color:var(--text);font-size:15px;margin-right:3px}
+.clicard .pill{align-self:flex-start}
+.cnota{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:14px;line-height:1.5;resize:vertical;min-height:90px}
 /* compromissos */
 .btn.novo{border:1.5px dashed var(--line);background:transparent;margin-left:auto}
 .comp{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:9px 0;border-bottom:1px solid var(--soft);color:var(--text);cursor:pointer}
@@ -1244,8 +1254,38 @@ function vRelatorios(){
   if(l.length)h+='<section class="card"><h2>Lançamentos ('+l.length+')</h2><ul class="list">'+l.slice().reverse().map(function(x){return lancLi(x,{data:true});}).join('')+'</ul></section>';
   return h;
 }
+/* ---------- Clientes: lista e página de cada cliente ---------- */
+function cliResumo(id){var ts=(S.dem||[]).filter(function(d){return d.cliente===id;}),ativas=ts.filter(function(d){return d.status!=='concluido';}),mes=TODAY.slice(0,7);
+  var ls=S.lanc.filter(function(l){return l.cliente===id;});
+  return {ts:ts,comigo:ativas.filter(function(d){return !espera(d);}),esp:ativas.filter(espera),conc:ts.filter(function(d){return d.status==='concluido';}),
+    hMes:somaMin(ls.filter(function(l){return l.data.slice(0,7)===mes;})),hTot:somaMin(ls),ls:ls,
+    prazo:ativas.map(function(d){return d.prazo;}).filter(Boolean).sort()[0]||''};}
+function vClientes(arg){if(arg)return vCliente(arg);
+  var h=hdr('Clientes','','<a class="btn sm" href="#cadastros">Cadastros</a>')+runBar();
+  h+='<div class="abas"><span class="small">Toque num cliente para ver tudo dele: tarefas, horas, prazos e anotações.</span><button class="btn novo" data-act="cliNovo">+ Novo cliente</button></div>';
+  if(!S.clientes.length)return h+'<section class="card"><div class="empty">Nenhum cliente ainda. Toque em "+ Novo cliente".</div></section>';
+  var l=S.clientes.map(function(c){return {c:c,r:cliResumo(c.id)};}).sort(function(a,b){return (b.r.comigo.length+b.r.esp.length)-(a.r.comigo.length+a.r.esp.length)||a.c.nome.localeCompare(b.c.nome,'pt-BR');});
+  h+='<div class="cligrid">'+l.map(function(x){var r=x.r,px=r.prazo?diasAte(r.prazo):null;
+    return '<a class="clicard" href="#clientes/'+x.c.id+'"><b>'+esc(x.c.nome)+'</b>'+
+      '<span class="clinums"><span><em>'+r.comigo.length+'</em> com você</span><span><em>'+r.esp.length+'</em> esperando</span><span><em>'+hm(r.hMes)+'</em> no mês</span></span>'+
+      (r.prazo?'<span class="pill '+(px<=0?'red':px<=2?'amb':'')+'">próximo prazo '+fmtD(r.prazo)+'</span>':'<span class="small">sem prazos</span>')+'</a>';}).join('')+'</div>';
+  return h;}
+function vCliente(id){var c=cli(id);if(!c)return hdr('Cliente','<a class="ib" href="#clientes" aria-label="Voltar">'+LEFT+'</a>','')+'<section class="card"><div class="empty">Cliente não encontrado.</div></section>';
+  var r=cliResumo(id),h=hdr(c.nome,'<a class="ib" href="#clientes" aria-label="Voltar para clientes">'+LEFT+'</a>','<button class="btn sm primary" data-act="cliTarefa" data-id="'+id+'">+ Tarefa</button>')+runBar();
+  h+='<section class="card"><div class="stats"><div class="stat"><div class="l">Horas no mês</div><div class="v">'+hm(r.hMes)+'</div></div><div class="stat"><div class="l">Horas no total</div><div class="v">'+hm(r.hTot)+'</div></div><div class="stat"><div class="l">Com você</div><div class="v">'+r.comigo.length+'</div></div><div class="stat"><div class="l">Esperando</div><div class="v">'+r.esp.length+'</div></div></div></section>';
+  h+='<section class="cgrp"><header><b>Com você</b><span>'+r.comigo.length+'</span></header>'+(r.comigo.length?r.comigo.map(function(d){return minhaRow(d,true);}).join(''):'<div class="empty" style="padding:10px 0 14px">Nenhuma tarefa com você deste cliente.</div>')+'</section>';
+  if(r.esp.length)h+='<section class="cgrp"><header><b>Esperando alguém</b><span>'+r.esp.length+'</span></header><div class="pcorpo" style="padding:0">'+r.esp.map(function(d){return pRow(d,true);}).join('')+'</div></section>';
+  var cps=(S.comp||[]).filter(function(x){return x.data>=TODAY&&(x.t+' '+(x.nota||'')).toLowerCase().indexOf(c.nome.toLowerCase().split(' ')[0])>=0;}).slice(0,5);
+  if(cps.length)h+='<section class="card"><h2>Próximos compromissos</h2>'+cps.map(compRow).join('')+'</section>';
+  h+='<section class="card"><h2>Anotações</h2><textarea class="cnota" data-cnota="'+id+'" rows="4" placeholder="Contatos, preferências, contexto do cliente…">'+esc(c.notas||'')+'</textarea></section>';
+  var pj=S.projetos.filter(function(p){return p.cliente===id;});
+  if(pj.length)h+='<section class="card"><h2>Projetos / casos</h2><ul class="list">'+pj.map(function(p){var mn=somaMin(S.lanc.filter(function(l){return l.projeto===p.id;}));return '<li><span class="n"><b>'+esc(p.nome)+'</b><span>'+esc(p.codigo||'sem código')+'</span></span><span class="v">'+hm(mn)+'</span></li>';}).join('')+'</ul></section>';
+  var ult=r.ls.slice().sort(function(a,b){return a.data<b.data?1:-1;}).slice(0,10);
+  h+='<section class="card"><h2>Horas lançadas</h2>'+(ult.length?'<ul class="list">'+ult.map(function(x){return lancLi(x,{data:true});}).join('')+'</ul>':'<div class="empty">Nenhuma hora lançada para este cliente.</div>')+'</section>';
+  if(r.conc.length)h+='<section class="card"><h2>Concluídas</h2><ul class="list">'+r.conc.slice(-8).reverse().map(function(d){return '<li><span class="n"><b>'+esc(d.titulo||'Sem título')+'</b><span>concluída em '+fmtD(d.concluidoEm||TODAY)+'</span></span></li>';}).join('')+'</ul></section>';
+  return h;}
 function vCadastros(){
-  var h=hdr('Cadastros','','')+runBar();
+  var h=hdr('Cadastros','<a class="ib" href="#clientes" aria-label="Voltar para clientes">'+LEFT+'</a>','')+runBar();
   h+='<section class="card"><div class="head"><h2>Clientes</h2><button class="btn sm primary" data-act="novoCli">+ Cliente</button></div><div class="small">Use o nome igual ao do Espaider, para eu achar o cliente certo na hora de lançar. Em Projetos/casos, coloque o número da pasta ou do caso no Código.</div>'+
     (S.clientes.length?'<div class="tablewrap"><table style="min-width:420px"><thead><tr><th style="width:44px">Cor</th><th>Nome</th><th class="r" style="width:140px">Valor/hora (R$)</th><th style="width:44px"></th></tr></thead><tbody>'+
       S.clientes.map(function(c){return '<tr data-cid="'+c.id+'"><td><input type="color" data-cf="cor" value="'+esc(c.cor)+'" aria-label="Cor de '+esc(c.nome)+'" style="width:36px;height:36px;padding:0;border:0;background:none"></td><td><input type="text" data-cf="nome" value="'+esc(c.nome)+'" aria-label="Nome do cliente"></td><td><input class="num" inputmode="decimal" data-cf="valor" value="'+(c.valor?NF2.format(c.valor):'')+'" placeholder="opcional" aria-label="Valor por hora"></td><td><button class="ib" data-act="delCli" aria-label="Excluir '+esc(c.nome)+'">'+TRASH+'</button></td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Nenhum cliente. Sem cliente, os lançamentos ficam como “Interno”.</div>')+'</section>';
@@ -1275,9 +1315,11 @@ function vPerfil(){var c=S.cfg;
     '<section class="card"><h2>Aparência</h2><div class="seg"><button data-theme-set="light">Claro</button><button data-theme-set="dark">Escuro</button><button data-theme-set="auto">Automático</button></div></section>';}
 
 /* ---------- roteamento ---------- */
-var TABS=[['hoje','Trabalho','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'],['agenda','Agenda','<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>'],['semana','Semana','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],['relatorios','Relatórios','<path d="M3 20h18M6 16v-5M11 16V8M16 16v-3M21 16V5"/>'],['cadastros','Cadastros','<path d="M4 6h16M4 12h16M4 18h10"/>'],['perfil','Perfil','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
+var TABS=[['hoje','Trabalho','<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>'],['agenda','Agenda','<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>'],['semana','Semana','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],['relatorios','Relatórios','<path d="M3 20h18M6 16v-5M11 16V8M16 16v-3M21 16V5"/>'],['clientes','Clientes','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>'],['perfil','Perfil','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
 // #radar (endereço antigo das Tarefas) abre a tela Trabalho
-function parseHash(){if(lerLinkTarefas()){R={v:'hoje'};return;}var h=(location.hash||'').slice(1);if(h==='radar')h='hoje';R={v:TABS.some(function(t){return t[0]===h;})?h:'hoje'};}
+// #radar (antigas Tarefas) abre Trabalho; #cadastros continua existindo (botão na página Clientes); #clientes/<id> abre um cliente
+function parseHash(){if(lerLinkTarefas()){R={v:'hoje'};return;}var h=decodeURIComponent((location.hash||'').slice(1)),i=h.indexOf('/'),v=i<0?h:h.slice(0,i),arg=i<0?'':h.slice(i+1);if(v==='radar')v='hoje';
+  R={v:(TABS.some(function(t){return t[0]===v;})||v==='cadastros')?v:'hoje',arg:arg};}
 /* link para adicionar várias tarefas de uma vez: #add/<JSON codificado>
    {"t":[{"titulo":"...","cliente":"Nome do cliente","status":"fazer|andamento|cliente|colega|junta","com":"...","prazo":"AAAA-MM-DD",
           "desde":"AAAA-MM-DD","follow":"AAAA-MM-DD","junta":"JUCISRS","prot":"...","exig":true,"prio":"alta","nota":"..."}]}
@@ -1303,10 +1345,10 @@ function importarTarefas(){var n=0;S.dem=S.dem||[];
 function render(){
   TODAY=today();
   var nAl=S?radarAlertas().length:0;
-  document.getElementById('tabbar').innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===R.v?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>'+x[1]+(x[0]==='hoje'&&nAl?'<b class="badge" aria-label="'+nAl+' pedem atenção">'+nAl+'</b>':'')+'</a>';}).join('');
+  document.getElementById('tabbar').innerHTML=TABS.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===R.v||(x[0]==='clientes'&&R.v==='cadastros')?' aria-current="page"':'')+'><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>'+x[1]+(x[0]==='hoje'&&nAl?'<b class="badge" aria-label="'+nAl+' pedem atenção">'+nAl+'</b>':'')+'</a>';}).join('');
   var v=document.getElementById('view');if(!S){v.innerHTML='<p class="small">Carregando…</p>';return;}
   v.parentElement.classList.toggle('largo',R.v==='hoje'&&ui.aba==='semana');
-  v.innerHTML=R.v==='hoje'?vTrabalho():R.v==='agenda'?vAgenda():R.v==='semana'?vSemana():R.v==='relatorios'?vRelatorios():R.v==='cadastros'?vCadastros():R.v==='perfil'?vPerfil():vHoje();
+  v.innerHTML=R.v==='hoje'?vTrabalho():R.v==='agenda'?vAgenda():R.v==='semana'?vSemana():R.v==='relatorios'?vRelatorios():R.v==='cadastros'?vCadastros():R.v==='clientes'?vClientes(R.arg):R.v==='perfil'?vPerfil():vHoje();
   var descs={};S.lanc.slice(-300).forEach(function(l){if(l.desc)descs[l.desc]=1;});document.getElementById('dlDesc').innerHTML=Object.keys(descs).map(function(d){return '<option value="'+esc(d)+'">';}).join('');
   var cols={};(S.dem||[]).forEach(function(d){if(d.com&&(d.status==='colega'||(d.hist||[]).some(function(x){return x.s==='colega';})))cols[d.com.trim()]=1;});
   document.getElementById('dlColegas').innerHTML=Object.keys(cols).sort().map(function(n){return '<option value="'+esc(n)+'">';}).join('');
@@ -1484,6 +1526,9 @@ document.addEventListener('click',function(e){
   case 'agDia':ui.agDia=t.dataset.d;render();window.scrollTo({top:0,behavior:'smooth'});return;
   case 'agMes':ui.agMes=t.dataset.m;render();return;
   case 'agHoje':ui.agDia=TODAY;ui.agMes=TODAY.slice(0,7);render();return;
+  case 'cliNovo':var nc=pedirCliente();if(nc){commit();location.hash='clientes/'+nc;}return;
+  case 'cliTarefa':var ttc=String(prompt('Nova tarefa para '+cliNome(t.dataset.id)+':')||'').trim();if(!ttc)return;
+    S.dem=S.dem||[];S.dem.push({id:uid(),titulo:ttc,cliente:t.dataset.id,projeto:'',status:'fazer',prio:'normal',prazo:'',follow:'',com:'',criado:TODAY,hist:[{d:TODAY,k:'st',s:'fazer',t:'Tarefa criada'}]});commit();return;
   case 'novoComp':abrirComp(null,t.dataset.d||TODAY);return;
   case 'abrirComp':abrirComp(t.dataset.id);return;
   case 'fecharComp':dlgC.close();return;
@@ -1549,6 +1594,7 @@ document.addEventListener('change',function(e){
   if(t.dataset.ff){var k=t.dataset.ff;ui.f[k]=t.type==='checkbox'?t.checked:t.value;if(k==='cliente'){ui.f.projeto='';render();}
     if(k==='dem'){var fd0=demById(t.value);if(fd0){ui.f.cliente=fd0.cliente||'';ui.f.projeto=fd0.projeto||'';if(!ui.f.desc)ui.f.desc=fd0.titulo||'';}render();}return;}
   if(t.dataset.qa){ui.qaCli=t.value;return;}
+  if(t.dataset.cnota){var cc=cli(t.dataset.cnota);if(cc){cc.notas=t.value;save();}return;}
   if(t.dataset.rf!=null){ui.rCli=t.value;render();return;}
   if(t.dataset.cor){S.cfg.cores=S.cfg.cores||{};S.cfg.cores[t.dataset.cor]=t.value;commit();return;}
   if(t.dataset.corp){S.cfg.coresPessoas=S.cfg.coresPessoas||{};S.cfg.coresPessoas[chavePessoa(t.dataset.corp)]=t.value;commit();return;}
