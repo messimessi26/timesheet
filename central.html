@@ -16,20 +16,22 @@
 <title>Minha Central</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Minha Central: junta Finanças, Treino e Timesheet. Cada app continua no seu endereço
    e abre aqui dentro com o mesmo visual; o Início mostra o resumo que cada app manda. */
+/* visual: fundo creme quente, menu verde-escuro, verde-oliva para seleção, terracota só para avisos */
 :root{
-  --bg:#F6F4EF;--card:#FFFFFF;--text:#1F1D1A;--muted:#6E685F;--line:#E6E0D5;--soft:#F0ECE4;
-  --fin:#0B7A5F;--trei:#D9480F;--ts:#3554D1;
-  --red:#B42318;--amb:#8A5300;--ok:#1E7A3C;--focus:#3554D1;--onc:#FFFFFF;color-scheme:light;
+  --bg:#EBE2D2;--card:#F8F3EA;--text:#2A2620;--muted:#776D60;--line:#DDD2BF;--soft:#EFE7D8;
+  --fin:#5B7F3A;--trei:#C2452D;--ts:#5B4FB0;--oliva:#9BAF3A;--side:#1F2B22;--sideText:#E6DCCB;
+  --red:#B23A26;--amb:#8A5A10;--ok:#4E7A2E;--focus:#5B7F3A;--onc:#FFFFFF;color-scheme:light;
+  --serif:"Instrument Serif",Georgia,serif;--mono:"DM Mono",ui-monospace,monospace;
 }
 /* escuro só quando escolhido em Aparência (ou no Automático com o aparelho no escuro) */
 :root[data-tema="escuro"]{
-  --bg:#141311;--card:#1D1B19;--text:#F3F0EA;--muted:#A9A296;--line:#302C27;--soft:#26231F;
-  --fin:#3CCB9E;--trei:#FF8A5B;--ts:#8EA4FF;
-  --red:#FF8A80;--amb:#F5C26B;--ok:#7BD99A;--focus:#8EA4FF;--onc:#141311;color-scheme:dark;}
+  --bg:#141713;--card:#1C211C;--text:#EFE7D8;--muted:#A9A08F;--line:#2E352D;--soft:#232A23;
+  --fin:#9BC46B;--trei:#F08A6E;--ts:#A89CF0;--oliva:#B5C95A;--side:#0F140F;--sideText:#E6DCCB;
+  --red:#F08A6E;--amb:#E8C26B;--ok:#9BC46B;--focus:#B5C95A;--onc:#141713;color-scheme:dark;}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{font-size:16px;background:var(--bg)}
@@ -57,19 +59,29 @@ svg{flex-shrink:0}
 .menu a[aria-current="page"] .i{background:color-mix(in srgb,var(--c) 14%,transparent)}
 .menu a:hover .i{background:var(--soft)}
 .num{position:absolute;top:2px;left:calc(50% + 10px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:.68rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--card)}
+.menu a[aria-current="page"]{color:var(--text)}
+.menu a[aria-current="page"] .i{background:var(--oliva);color:#1F2B22}
 @media (min-width:900px){
-  body{grid-template-rows:minmax(0,1fr);grid-template-columns:236px minmax(0,1fr);grid-template-areas:"nav main"}
-  .menu{border-top:0;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px;background:var(--card)}
-  .marca{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
-  .marca b{width:34px;height:34px;border-radius:10px;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1rem}
-  .marca small{display:block;font-weight:500;font-size:.75rem;color:var(--muted)}
-  .menu ul{grid-template-columns:1fr;gap:4px;max-width:none;margin:0}
-  .menu a{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.95rem;padding:6px;min-height:48px;border-radius:14px}
-  .menu a .i{width:36px;height:36px;border-radius:11px}
-  .menu a[aria-current="page"]{background:color-mix(in srgb,var(--c) 9%,transparent);color:var(--text)}
-  .menu a[aria-current="page"] .i{background:var(--c);color:var(--card)}
-  .num{position:static;margin-left:auto;border:0}
+  /* computador: menu lateral verde-escuro, num painel arredondado */
+  body{grid-template-rows:minmax(0,1fr);grid-template-columns:250px minmax(0,1fr);grid-template-areas:"nav main"}
+  .menu{border:0;margin:12px 0 12px 12px;border-radius:24px;padding:22px 12px;display:flex;flex-direction:column;gap:18px;background:var(--side);color:var(--sideText);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .marca{display:block;padding:0 10px;font-family:var(--serif);font-size:1.7rem;line-height:1;color:var(--sideText)}
+  .marca b{display:none}
+  .marca i{color:#C9A36A}
+  .marca small{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:#8E9A86;margin-top:14px}
+  .menu ul{grid-template-columns:1fr;gap:2px;max-width:none;margin:0}
+  .menu a{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.95rem;font-weight:500;padding:4px 6px;min-height:44px;border-radius:14px;color:var(--sideText);opacity:.88}
+  .menu a:hover{opacity:1;background:rgba(255,255,255,.06)}
+  .menu a:hover .i{background:transparent}
+  .menu a .i{width:30px;height:30px;border-radius:9px}
+  .menu a[aria-current="page"]{background:var(--card);color:var(--side);opacity:1;font-family:var(--serif);font-style:italic;font-size:1.15rem}
+  .menu a[aria-current="page"] .i{background:transparent;color:var(--side)}
+  .num{position:static;margin-left:auto;border:0;background:#C2452D}
 }
+/* títulos no estilo editorial: caminho em caixa alta, título serifado e subtítulo em itálico */
+.trilha{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.titulo{font-family:var(--serif);font-weight:400;font-size:2.6rem;line-height:1;margin:0;letter-spacing:-.01em}
+.titulo em{font-size:1.35rem;color:var(--muted);margin-left:8px}
 
 main{grid-area:main;position:relative;min-height:0;min-width:0}
 .pane{position:absolute;inset:0}
@@ -92,12 +104,12 @@ main{grid-area:main;position:relative;min-height:0;min-width:0}
 .card>header{display:flex;align-items:center;gap:12px;padding:18px 20px 4px}
 .card>header .ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c)}
 .card>header .ic svg{width:22px;height:22px;stroke:currentColor}
-.card h2{margin:0;font-size:1.08rem;font-weight:700;letter-spacing:-.01em}
+.card h2{margin:0;font-family:var(--serif);font-size:1.6rem;font-weight:400;letter-spacing:0;line-height:1.05}
 .card .quando{font-size:.75rem;color:var(--muted);font-weight:500}
 .card .corpo{padding:12px 20px 16px;display:flex;flex-direction:column;gap:14px;flex:1}
 .card .acoes{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 20px}
 .lbl{font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:2px}
-.big{font-size:2.3rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.big{font-family:var(--serif);font-size:2.6rem;font-weight:400;letter-spacing:0;line-height:1.05;font-variant-numeric:tabular-nums}
 .big small{font-size:.95rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
 .bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--c) 12%,var(--soft));overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
@@ -123,7 +135,9 @@ main{grid-area:main;position:relative;min-height:0;min-width:0}
 .selo.red{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
 .selo.amb{background:color-mix(in srgb,var(--amb) 14%,transparent);color:var(--amb)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:14px;font-weight:700;font-size:.95rem;text-decoration:none;border:0;background:var(--soft);color:var(--text);cursor:pointer;transition:filter .15s}
-.btn.pri{background:var(--c);color:var(--onc)}
+.btn.pri{background:var(--side);color:var(--sideText)}
+.card .lbl,.mini span{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.card{background:var(--card);border-color:var(--line)}
 .btn:hover{filter:brightness(.95)}
 .vazio{color:var(--muted);font-size:.95rem;margin:0}
 .olho{margin-left:auto;border:0;background:var(--soft);color:var(--text);border-radius:12px;min-height:40px;padding:0 12px;font-weight:700;font-size:.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -133,13 +147,14 @@ main{grid-area:main;position:relative;min-height:0;min-width:0}
 .ajustes p{margin:2px 0 0;font-size:.8rem;color:var(--muted)}
 .seg{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;gap:2px}
 .seg button{min-height:40px;min-width:44px;padding:6px 14px;border-radius:11px;border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--oliva)!important;color:#1F2B22!important}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 </style>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <nav class="menu" aria-label="Seções">
-  <div class="marca"><b aria-hidden="true">C</b><span>Minha Central<small>Finanças, treino e trabalho</small></span></div>
+  <div class="marca"><b aria-hidden="true">C</b><span>Minha <i>central</i><small>Sua central</small></span></div>
   <ul id="menu"></ul>
 </nav>
 <main id="conteudo" tabindex="-1">
@@ -178,10 +193,20 @@ function ler(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(
 function grava(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 
 /* ---------- visual da central aplicado dentro de cada app ---------- */
-var FONTE='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
+var FONTE='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap';
 var TEMA_BASE=
- 'html.central:root{--bg:#F6F4EF;--card:#FFFFFF;--text:#1F1D1A;--muted:#6E685F;--line:#E6E0D5;--soft:#F0ECE4;--soft2:#F3F0E9;--pill:#FFFFFF;--pillLine:#E0D9CC;--shadow:none;color-scheme:light}'+
- 'html.central.escuro:root{--bg:#141311;--card:#1D1B19;--text:#F3F0EA;--muted:#A9A296;--line:#302C27;--soft:#26231F;--soft2:#221F1C;--pill:#1D1B19;--pillLine:#3A352F;--shadow:none;color-scheme:dark}'+
+ 'html.central:root{--bg:#EBE2D2;--card:#F8F3EA;--text:#2A2620;--muted:#776D60;--line:#DDD2BF;--soft:#EFE7D8;--soft2:#F2EBDF;--pill:#F8F3EA;--pillLine:#D6CAB4;--shadow:none;color-scheme:light}'+
+ 'html.central.escuro:root{--bg:#141713;--card:#1C211C;--text:#EFE7D8;--muted:#A9A08F;--line:#2E352D;--soft:#232A23;--soft2:#1F251F;--pill:#1C211C;--pillLine:#39423A;--shadow:none;color-scheme:dark}'+
+ /* títulos serifados e rótulos em caixa alta, como no estilo editorial */
+ 'html.central .hdr h1,html.central .card>h2,html.central .card .head h2,html.central .cgrp>header b,html.central .pbloco .pn b,html.central .dtit,html.central .welcome h2{font-family:"Instrument Serif",Georgia,serif!important;font-weight:400!important;letter-spacing:0!important}'+
+ 'html.central .hdr h1{font-size:30px!important}'+
+ 'html.central .card>h2,html.central .card .head h2{font-size:22px!important}'+
+ 'html.central .cgrp>header b,html.central .pbloco .pn b{font-size:20px!important}'+
+ 'html.central .dtit{font-size:26px!important}'+
+ 'html.central .secao,html.central .glab,html.central .tgrupo>h2,html.central .stat .l,html.central .cal>span{font-family:"DM Mono",ui-monospace,monospace!important;font-weight:500!important;letter-spacing:.1em}'+
+ 'html.central .seg [aria-pressed="true"],html.central .seg button[aria-pressed="true"]{background:#9BAF3A!important;color:#1F2B22!important}'+
+ 'html.central .btn.primary{background:#1F2B22!important;border-color:#1F2B22!important;color:#F3ECDF!important}'+
+ 'html.central.escuro .btn.primary{background:#B5C95A!important;border-color:#B5C95A!important;color:#141713!important}'+
  'html.central,html.central body{background:var(--bg)!important}'+
  'html.central body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important;padding:0!important}'+
  'html.central button,html.central input,html.central select,html.central textarea{font-family:inherit}'+
@@ -193,17 +218,17 @@ var TEMA_BASE=
  'html.central .tabbar::-webkit-scrollbar{display:none}'+
  'html.central .tabbar a{flex:0 0 auto!important;flex-direction:row!important;gap:6px!important;padding:8px 14px!important;border-radius:999px!important;font-size:14px!important;font-weight:600;color:var(--muted)!important;background:transparent!important}'+
  'html.central .tabbar a svg{stroke:currentColor!important;width:18px;height:18px}'+
- 'html.central .tabbar a[aria-current="page"]{background:var(--text)!important;color:var(--bg)!important}'+
+ 'html.central .tabbar a[aria-current="page"]{background:#9BAF3A!important;color:#1F2B22!important}'+
  'html.central .tabbar a .badge{position:static;margin-left:2px}'+
  'html.central .app{padding-top:68px!important;padding-bottom:32px!important}'+
  'html.central .hdr h1{font-weight:800;letter-spacing:-.02em}';
 var TEMA={
- timesheet:'html.central:root{--acc:#3554D1;--accText:#2C46B0;--fat:#3554D1;--nfat:#BDB5A6;--tab:transparent}'+
-   'html.central.escuro:root{--acc:#8EA4FF;--accText:#AFC0FF;--fat:#8EA4FF;--nfat:#5E584F}',
- treino:'html.central:root{--acc:#D9480F;--accText:#B43A0B;--warn:#B42318;--tab:transparent}'+
-   'html.central.escuro:root{--acc:#FF8A5B;--accText:#FFA27F;--warn:#FF8A80}',
- financas:'html.central:root{--blue:#0B7A5F;--blueText:#09654F;--navy:#075443;--blue2:#13A07C;--tint:#E7F4EF;--tint2:#CDEADF;--grayBar:#D6CFC2}'+
-   'html.central.escuro:root{--blue:#3CCB9E;--blueText:#7FE0C0;--navy:#1F9C78;--blue2:#5FD8B1;--tint:#16302A;--tint2:#1E4A3E;--grayBar:#4A443C}'+
+ timesheet:'html.central:root{--acc:#5B4FB0;--accText:#4A3F95;--fat:#5B4FB0;--nfat:#C9BCA6;--tab:transparent;--red:#B23A26}'+
+   'html.central.escuro:root{--acc:#A89CF0;--accText:#C3B9F7;--fat:#A89CF0;--nfat:#5E584F}',
+ treino:'html.central:root{--acc:#C2452D;--accText:#9E3622;--warn:#8E2B1A;--tab:transparent}'+
+   'html.central.escuro:root{--acc:#F08A6E;--accText:#F5A48E;--warn:#F08A6E}',
+ financas:'html.central:root{--blue:#5B7F3A;--blueText:#46652B;--navy:#33491F;--blue2:#7C9E4A;--tint:#EEF1E1;--tint2:#DCE4C2;--grayBar:#D6CAB4}'+
+   'html.central.escuro:root{--blue:#9BC46B;--blueText:#B5D68E;--navy:#6E9A45;--blue2:#B5D68E;--tint:#1F2A17;--tint2:#2C3B20;--grayBar:#4A443C}'+
    /* Finanças: sem a moldura azul; o menu lateral vira faixa de abas no topo */
    'html.central .app{max-width:none!important;border-radius:0!important;box-shadow:none!important;padding:0 16px 32px!important;min-height:100vh}'+
    'html.central .side{position:sticky;top:0;z-index:30;flex:1 1 100%!important;flex-direction:row!important;align-items:center;gap:6px!important;margin:0 -16px;padding:10px 12px!important;border-radius:0!important;'+
@@ -213,8 +238,8 @@ var TEMA={
    'html.central .side .nav{display:flex;gap:6px;flex-shrink:0}'+
    'html.central .side .nav a{white-space:nowrap;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--muted);opacity:1}'+
    'html.central .side .nav a svg{stroke:currentColor}'+
-   'html.central .side .nav a[aria-current="page"]{background:var(--text);color:var(--bg)}'+
-   'html.central .side .nav a[aria-current="page"] svg{stroke:var(--bg)}'
+   'html.central .side .nav a[aria-current="page"]{background:#9BAF3A;color:#1F2B22}'+
+   'html.central .side .nav a[aria-current="page"] svg{stroke:#1F2B22}'
 };
 function escuro(){return document.documentElement.getAttribute('data-tema')==='escuro';}
 function tematiza(k,f){try{var d=f.contentDocument;if(!d||!d.head)return;var h=d.documentElement;h.classList.add('central');
@@ -266,7 +291,7 @@ document.documentElement.style.fontSize=(16*zoom)+'px';
 /* ---------- aparência: claro (padrão), escuro ou automático ---------- */
 var TEMAS=[['claro','Claro'],['escuro','Escuro'],['auto','Automático']],tema=ler('central-tema','claro')||'claro',mqEscuro=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function aplicaTema(){var esc=tema==='escuro'||(tema==='auto'&&mqEscuro&&mqEscuro.matches);document.documentElement.setAttribute('data-tema',esc?'escuro':'claro');
-  document.getElementById('corBarra').setAttribute('content',esc?'#141311':'#F6F4EF');
+  document.getElementById('corBarra').setAttribute('content',esc?'#141713':'#EBE2D2');
   SEC.forEach(function(k){var f=k!=='inicio'&&document.querySelector('#p-'+k+' iframe');if(f)tematiza(k,f);});}
 function setTema(t){tema=t;grava('central-tema',t);aplicaTema();pintaInicio();var b=document.querySelector('[data-tema-set="'+t+'"]');if(b)b.focus();}
 if(mqEscuro){var muda=function(){if(tema==='auto')aplicaTema();};if(mqEscuro.addEventListener)mqEscuro.addEventListener('change',muda);else if(mqEscuro.addListener)mqEscuro.addListener(muda);}
@@ -319,7 +344,7 @@ function cFinancas(){var r=RES.financas,h='',oc=!!ler('central-ocultar',false);
   return card('financas',h,btn('financas/visao','Abrir Finanças',1)+btn('financas/contas','Minhas contas'),r,olho);}
 
 function pintaInicio(){var el=document.getElementById('inicio');if(!el)return;var d=new Date(),hr=d.getHours();
-  el.innerHTML='<div class="topo"><div><p class="data">'+d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'</p><h1 class="ola" id="tInicio">'+(hr<5?'Boa noite':hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite')+'</h1></div></div>'+
+  el.innerHTML='<div class="topo"><div><p class="trilha">Central / Início</p><h1 class="titulo" id="tInicio">'+(hr<5?'Boa noite':hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite')+'<em>'+esc(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}))+'</em></h1></div></div>'+
     '<div class="grid">'+cTimesheet()+cTreino()+cFinancas()+'</div>'+
     '<section class="ajustes" aria-labelledby="tAp"><div><h2 id="tAp">Aparência</h2><p>Vale para a Central e para os três apps.</p></div><div class="seg" role="group" aria-labelledby="tAp">'+
     TEMAS.map(function(t){return '<button data-tema-set="'+t[0]+'" aria-pressed="'+(tema===t[0])+'">'+t[1]+'</button>';}).join('')+'</div></section>'+
