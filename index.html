@@ -232,6 +232,18 @@ dialog.wide{width:min(620px,calc(100% - 20px));max-height:calc(100dvh - 30px)}
 .swb{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px rgba(0,0,0,.12);padding:0;cursor:pointer}
 .swb.on{box-shadow:0 0 0 3px var(--text)}
 .swb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* compromissos */
+.btn.novo{border:1.5px dashed var(--line);background:transparent;margin-left:auto}
+.comp{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:9px 0;border-bottom:1px solid var(--soft);color:var(--text);cursor:pointer}
+.comp:last-child{border-bottom:0}
+.chora{width:84px;flex-shrink:0;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);border-left:3px solid var(--c);padding-left:8px}
+.ctx{flex:1;min-width:0;display:flex;flex-direction:column}
+.ctx b{font-size:14.5px}
+.ctx span{font-size:12px;color:var(--muted)}
+.ccat{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 15%,transparent);color:color-mix(in srgb,var(--c) 45%,var(--text));white-space:nowrap}
+.clegenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:6px 2px}
+.clegenda i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
+#dlgC{width:min(520px,calc(100% - 20px))}
 /* Semana de tarefas */
 .wnav{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .wnav b{font-size:18px;font-weight:700;min-width:180px;text-align:center}
@@ -454,6 +466,7 @@ html.central .tbar{top:66px}
 <nav class="tabbar" id="tabbar" aria-label="Menu"></nav>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <dialog id="dlgD" class="wide" aria-label="Tarefa"><div id="dlgDB" class="dbody"></div></dialog>
+<dialog id="dlgC" aria-label="Compromisso"><div id="dlgCB" class="dbody"></div></dialog>
 <datalist id="dlColegas"></datalist>
 <datalist id="dlJuntas"></datalist>
 <datalist id="dlDesc"></datalist>
@@ -503,7 +516,7 @@ var ESP_ATIVS=['1.003 - ATENDIMENTO AO CLIENTE','1.004 - REUNIÃO','1.005 - DEFE
   '1.104 - PROVIDÊNCIAS ADMINISTRATIVAS','1.105 - ELABORAÇÃO/REVISÃO DE ATOS SOCIETÁRIOS','1.106 - PROVIDÊNCIAS SOCIETÁRIAS','1.107 - ELABORAÇÃO DE PARECER','1.108 - ATIVIDADE NOTARIAL/REGISTRAL',
   '1.109 - ELABORAÇÃO/REVISÃO/RESPOSTA DE NOTIFICAÇÕES','1.110 - ARBITRAGEM','2.010 - ATUAÇÃO JUDICIAL PRESENCIAL/VIRTUAL','2.017 - ELABORAÇÃO/REVISÃO DE PETIÇÃO','2.018 - ANÁLISE DE PROCESSOS','2.021 - OUTRAS PROVIDÊNCIAS PROCESSUAIS/EXTRAJUDICIAIS'];
 var OLD_ATIVS=['Reunião','Análise','Elaboração de documentos','Pesquisa','E-mails e ligações','Audiência / visita','Deslocamento','Administrativo','Outro'];
-function empty(){return {v:2,clientes:[],projetos:[],ativs:ESP_ATIVS.slice(),lanc:[],ativo:null,jardim:[],dem:[],check:{},cfg:{metaDia:8,arred:0,dias:[1,2,3,4,5],arvoreMin:25,tol:5,cores:{}}};}
+function empty(){return {v:2,clientes:[],projetos:[],ativs:ESP_ATIVS.slice(),lanc:[],ativo:null,jardim:[],dem:[],check:{},comp:[],cfg:{metaDia:8,arred:0,dias:[1,2,3,4,5],arvoreMin:25,tol:5,cores:{}}};}
 function migrate(d){if(!d||!d.v)return null;var e=empty();Object.keys(e).forEach(function(k){if(d[k]==null)d[k]=e[k];});Object.keys(e.cfg).forEach(function(k){if(d.cfg[k]==null)d.cfg[k]=e.cfg[k];});
   if(d.v<2){if(JSON.stringify(d.ativs)===JSON.stringify(OLD_ATIVS))d.ativs=ESP_ATIVS.slice();d.v=2;}
   if(d.ativo&&!d.ativo.pausas){d.ativo.pausas=[];d.ativo.pausa=null;d.ativo.focoIni=d.ativo.inicio;}
@@ -948,7 +961,7 @@ function blocosPorPessoa(lst){var g={};
 function itensDia(dia){var man=((S.check||{})[dia]||[]).slice(),ja={},out=[];man.forEach(function(m){if(m.auto)ja[m.auto]=1;});
   (S.dem||[]).forEach(function(d){if(d.status==='concluido')return;
     // tarefa planejada para o dia na aba Semana
-    if(d.dia===dia&&!ja['t:'+d.id]&&!espera(d))out.push({auto:'t:'+d.id,t:d.titulo||'Sem título',dem:d.id,cor:corDe(d.status),tag:cliNome(d.cliente)});
+    if(d.dia===dia&&d.prazo!==dia&&!ja['t:'+d.id]&&!espera(d))out.push({auto:'t:'+d.id,t:d.titulo||'Sem título',dem:d.id,cor:corDe(d.status),tag:cliNome(d.cliente)});
     if(d.prazo===dia&&!ja['p:'+d.id])out.push({auto:'p:'+d.id,t:'Prazo: '+(d.titulo||'Sem título'),dem:d.id,cor:'#DC2626',tag:cliNome(d.cliente)});
     if(espera(d)&&d.follow&&(d.follow===dia||(dia===TODAY&&d.follow<TODAY))&&!ja['c:'+d.id])
       out.push({auto:'c:'+d.id,t:(d.status==='junta'?'Verificar ':'Cobrar ')+quemCobrar(d)+': '+(d.titulo||'Sem título'),dem:d.id,cor:corQuem(d),tag:d.status==='colega'?(d.com||'colega'):d.status==='junta'?'Junta':cliNome(d.cliente),atras:d.follow<dia});});
@@ -967,11 +980,38 @@ function ckTog(dia,id,auto){S.check=S.check||{};var l=S.check[dia]=S.check[dia]|
     // marcar uma tarefa planejada para o dia conclui a tarefa
     if(d&&auto.indexOf('t:')===0&&d.status!=='concluido')setSt(d,'concluido','Concluída');}
   commit();}
-function vAgenda(){var dia=ui.agDia||TODAY,mes=ui.agMes||TODAY.slice(0,7),it=itensDia(dia),feitos=it.filter(function(x){return x.feito;}).length;
+/* ---------- compromissos (com categorias) ---------- */
+var CAT_COMP=[['pessoal','Pessoal','#C2452D'],['trabalho','Trabalho','#5B4FB0'],['reuniao','Reunião','#2563EB'],['importante','Data importante','#B45309'],['saude','Saúde','#15803D'],['familia','Família','#BE185D'],['estudo','Estudo','#7C3AED']];
+function catComp(k){for(var i=0;i<CAT_COMP.length;i++)if(CAT_COMP[i][0]===k)return {k:k,nome:CAT_COMP[i][1],cor:CAT_COMP[i][2]};return {k:'pessoal',nome:'Pessoal',cor:CAT_COMP[0][2]};}
+function compsDia(dia){return (S.comp||[]).filter(function(c){return c.data===dia;}).sort(function(a,b){return (a.hora||'99')<(b.hora||'99')?-1:1;});}
+function compRow(c){var ct=catComp(c.cat);return '<button class="comp" data-act="abrirComp" data-id="'+c.id+'" style="--c:'+ct.cor+'"><span class="chora">'+(c.hora?esc(c.hora)+(c.fim?'–'+esc(c.fim):''):'dia todo')+'</span><span class="ctx"><b>'+esc(c.t)+'</b>'+(c.nota?'<span>'+esc(c.nota)+'</span>':'')+'</span><span class="ccat">'+ct.nome+'</span></button>';}
+var dlgC=document.getElementById('dlgC'),dlgCB=document.getElementById('dlgCB'),compAberto=null;
+function abrirComp(id,data){var c=id?(S.comp||[]).find(function(x){return x.id===id;}):null;compAberto=c?c.id:null;var v=c||{t:'',data:data||TODAY,hora:'',fim:'',cat:ui.ultCat||'trabalho',nota:''};
+  dlgCB.innerHTML='<div class="dhead2"><div class="dt"><input id="cTit" class="dtit" value="'+esc(v.t)+'" placeholder="Nome do compromisso" aria-label="Nome do compromisso"></div><button class="ib" data-act="fecharComp" aria-label="Fechar" style="font-size:22px">×</button></div>'+
+    '<div class="fields"><label class="field">Data<input type="date" id="cData" value="'+esc(v.data)+'"></label><label class="field">Início<input type="time" id="cHora" value="'+esc(v.hora||'')+'"></label><label class="field">Fim<input type="time" id="cFim" value="'+esc(v.fim||'')+'"></label></div>'+
+    '<div><div class="secao">Categoria</div><div class="pills" role="group" aria-label="Categoria">'+CAT_COMP.map(function(x){return '<button class="pl2" style="--c:'+x[2]+'" data-act="cCat" data-k="'+x[0]+'" aria-pressed="'+(v.cat===x[0])+'"><i aria-hidden="true"></i>'+x[1]+'</button>';}).join('')+'</div></div>'+
+    '<label class="field">Observação<input type="text" id="cNota" value="'+esc(v.nota||'')+'" placeholder="opcional (local, link da reunião…)"></label>'+
+    '<div class="actions" style="display:flex;gap:8px;justify-content:space-between">'+(c?'<button class="btn ghost" data-act="delComp" style="color:var(--warn)">Excluir</button>':'<span></span>')+'<span style="display:flex;gap:8px"><button class="btn" data-act="fecharComp">Cancelar</button><button class="btn primary" data-act="salvarComp">Salvar</button></span></div>';
+  dlgCB.dataset.cat=v.cat;if(!dlgC.open)dlgC.showModal();refocus('cTit');}
+function salvarComp(){var g=function(i){return document.getElementById(i);},t=g('cTit').value.trim();if(!t){alert('Dê um nome ao compromisso.');g('cTit').focus();return;}
+  var o={t:t,data:g('cData').value||TODAY,hora:g('cHora').value||'',fim:g('cFim').value||'',cat:dlgCB.dataset.cat||'trabalho',nota:g('cNota').value.trim()};S.comp=S.comp||[];
+  if(compAberto){Object.assign(S.comp.find(function(x){return x.id===compAberto;}),o);}else{o.id=uid();S.comp.push(o);}
+  ui.ultCat=o.cat;ui.agDia=o.data;ui.agMes=o.data.slice(0,7);dlgC.close();commit();}
+dlgC.addEventListener('click',function(e){if(e.target===dlgC)dlgC.close();});
+dlgC.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();salvarComp();}});
+function listaComp(){var lim=addDays(TODAY,90),l=(S.comp||[]).filter(function(c){return c.data>=TODAY&&c.data<=lim;}).sort(function(a,b){return (a.data+(a.hora||'99'))<(b.data+(b.hora||'99'))?-1:1;});
+  if(!l.length)return '<section class="card"><div class="empty">Nenhum compromisso nos próximos 3 meses. Toque em "+ Compromisso" para criar.</div></section>';
+  var g={};l.forEach(function(c){(g[c.data]=g[c.data]||[]).push(c);});
+  return Object.keys(g).map(function(dt){return '<h3 class="glab">'+(dt===TODAY?'Hoje · ':dt===addDays(TODAY,1)?'Amanhã · ':'')+fmtD(dt,true)+'</h3><section class="lista2" style="padding:4px 14px">'+g[dt].map(compRow).join('')+'</section>';}).join('');}
+function legendaComp(){return '<div class="clegenda">'+CAT_COMP.map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[1]+'</span>';}).join('')+'</div>';}
+function vAgenda(){var dia=ui.agDia||TODAY,mes=ui.agMes||TODAY.slice(0,7),it=itensDia(dia),feitos=it.filter(function(x){return x.feito;}).length,cps=compsDia(dia),modo=ui.agModo==='lista'?'lista':'cal';
   var nomeDia=(dia===TODAY?'Hoje, ':dia===addDays(TODAY,1)?'Amanhã, ':'')+fmtD(dia,true);
   var h=hdr('Agenda','','<button class="btn sm" data-act="cores" aria-expanded="'+(!!ui.cores)+'">Cores</button>')+runBar();
   if(ui.cores)h+=coresHtml();
+  h+='<div class="abas"><div class="seg" role="group" aria-label="Ver"><button data-act="agModo" data-k="cal" aria-pressed="'+(modo==='cal')+'">Calendário</button><button data-act="agModo" data-k="lista" aria-pressed="'+(modo==='lista')+'">Lista</button></div><button class="btn novo" data-act="novoComp" data-d="'+dia+'">+ Compromisso</button></div>';
+  if(modo==='lista')return h+listaComp()+legendaComp();
   h+='<section class="card"><div class="head"><h2>'+nomeDia+'</h2><span class="small">'+(it.length?feitos+' de '+it.length+' feito'+(feitos===1?'':'s'):'nada marcado')+'</span></div>'+
+    (cps.length?'<div class="secao" style="margin:0">Compromissos</div><div>'+cps.map(compRow).join('')+'</div><div class="secao" style="margin:4px 0 0">Checklist</div>':'')+
     (it.length?'<div class="bar"><div style="width:'+(it.length?feitos/it.length*100:0)+'%;background:var(--ok)"></div></div>':'')+
     '<div class="addnote"><input class="in" id="agIn" placeholder="Adicionar ao dia e apertar Enter" aria-label="Novo item do checklist" autocomplete="off"><button class="btn" data-act="ckAdd">Adicionar</button></div>'+
     (it.length?'<div class="ckls">'+it.filter(function(x){return !x.feito;}).concat(it.filter(function(x){return x.feito;})).map(function(x){return ckRow(x,dia);}).join('')+'</div>':'<div class="empty">Nada para este dia. Prazos e cobranças entram aqui sozinhos.</div>')+
@@ -979,13 +1019,13 @@ function vAgenda(){var dia=ui.agDia||TODAY,mes=ui.agMes||TODAY.slice(0,7),it=ite
   // calendário do mês (semana começa na segunda)
   var p=mes.split('-'),y=+p[0],mo=+p[1]-1,ini=new Date(y,mo,1),desl=(ini.getDay()+6)%7,cel='',n=new Date(y,mo+1,0).getDate();
   for(var i=0;i<desl;i++)cel+='<div class="cday vazio"></div>';
-  for(var k=1;k<=n;k++){var dd=y+'-'+pad(mo+1)+'-'+pad(k),li=itensDia(dd),vis=li.slice(0,3);
+  for(var k=1;k<=n;k++){var dd=y+'-'+pad(mo+1)+'-'+pad(k),li=compsDia(dd).map(function(c){return {t:(c.hora?c.hora+' ':'')+c.t,cor:catComp(c.cat).cor};}).concat(itensDia(dd)),vis=li.slice(0,3);
     cel+='<button class="cday'+(dd===TODAY?' hoje':'')+(dd===dia?' sel':'')+'" data-act="agDia" data-d="'+dd+'" aria-label="'+fmtD(dd,true)+(li.length?', '+li.length+' ite'+(li.length>1?'ns':'m'):'')+'"><span class="cn">'+k+'</span>'+
       vis.map(function(x){return '<span class="clab'+(x.feito?' ok':'')+'" style="--c:'+(x.cor||'var(--muted)')+'">'+esc(x.tag&&x.auto&&x.auto.indexOf('c:')===0?x.tag:x.t.replace(/^(Prazo|Cobrar|Verificar)[: ]\s*/,''))+'</span>';}).join('')+(li.length>3?'<span class="cmais">+'+(li.length-3)+'</span>':'')+'</button>';}
   var pm=new Date(y,mo-1,1),nm=new Date(y,mo+1,1);
   h+='<section class="card"><div class="head"><button class="ib" data-act="agMes" data-m="'+pm.getFullYear()+'-'+pad(pm.getMonth()+1)+'" aria-label="Mês anterior">'+LEFT+'</button><h2 style="flex:1;text-align:center;text-transform:capitalize">'+MESES[mo]+' '+y+'</h2><button class="ib" data-act="agMes" data-m="'+nm.getFullYear()+'-'+pad(nm.getMonth()+1)+'" aria-label="Próximo mês">'+RIGHT+'</button></div>'+
     '<div class="cal"><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span><span>dom</span>'+cel+'</div>'+
-    '<div class="small">Toque num dia para ver o que tem nele e montar o checklist daquele dia.</div></section>';
+    legendaComp()+'<div class="small">Toque num dia para ver o que tem nele e montar o checklist daquele dia.</div></section>';
   return h;}
 /* ---------- Semana de tarefas: colunas por dia, com manhã / tarde / noite (arrastar para planejar) ---------- */
 var PERIODOS=[['manha','Manhã'],['tarde','Tarde'],['noite','Noite']];
@@ -1444,6 +1484,13 @@ document.addEventListener('click',function(e){
   case 'agDia':ui.agDia=t.dataset.d;render();window.scrollTo({top:0,behavior:'smooth'});return;
   case 'agMes':ui.agMes=t.dataset.m;render();return;
   case 'agHoje':ui.agDia=TODAY;ui.agMes=TODAY.slice(0,7);render();return;
+  case 'novoComp':abrirComp(null,t.dataset.d||TODAY);return;
+  case 'abrirComp':abrirComp(t.dataset.id);return;
+  case 'fecharComp':dlgC.close();return;
+  case 'salvarComp':salvarComp();return;
+  case 'delComp':if(compAberto&&confirm('Excluir este compromisso?')){S.comp=(S.comp||[]).filter(function(x){return x.id!==compAberto;});dlgC.close();commit();}return;
+  case 'cCat':dlgCB.dataset.cat=t.dataset.k;dlgCB.querySelectorAll('[data-act=cCat]').forEach(function(b){b.setAttribute('aria-pressed',b===t);});return;
+  case 'agModo':ui.agModo=t.dataset.k;render();return;
   case 'wDone':var wd=demById(t.dataset.id);if(!wd)return;setSt(wd,wd.status==='concluido'?'andamento':'concluido',wd.status==='concluido'?'Reaberta':'Concluída');commit();return;
   case 'semPrev':ui.semIni=addDays(ui.semIni||segundaDe(TODAY),-7);render();return;
   case 'semNext':ui.semIni=addDays(ui.semIni||segundaDe(TODAY),7);render();return;
